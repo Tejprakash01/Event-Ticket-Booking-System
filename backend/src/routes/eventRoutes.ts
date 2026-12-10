@@ -1,0 +1,13 @@
+import { Router, type RequestHandler } from 'express';
+import type { EventController } from '../controllers/eventController';
+import { requireRole } from '../middleware/requireRole';
+
+/** Every event endpoint requires a logged-in user; changes require an admin. */
+export function eventRoutes(controller: EventController, authenticate: RequestHandler): Router {
+  const router = Router();
+  router.use(authenticate);
+
+  router.post('/', requireRole('ADMIN'), controller.create);
+
+  return router;
+}
