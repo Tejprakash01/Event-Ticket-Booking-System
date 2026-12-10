@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, errorMessage } from './api';
 
+/** Thrown from a form's submit to show a message without calling the API. */
+export class FormError extends Error {}
+
 export type Errors<Values> = Partial<Record<keyof Values & string, string>>;
 
 /**
@@ -32,6 +35,7 @@ export function useForm<Values extends Record<string, string>>(options: {
     event.preventDefault();
     setFormError(null);
     const found = options.validate(values);
+    // Field errors replace any earlier ones, including server ones.
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
 
@@ -47,7 +51,7 @@ export function useForm<Values extends Record<string, string>>(options: {
         const other = Object.keys(fields).filter((name) => !(name in values));
         if (other.length > 0) setFormError(other.map((name) => fields[name]).join(' '));
       } else {
-        setFormError(errorMessage(error));
+        setFormError(error instanceof FormError ? error.message : errorMessage(error));
       }
     } finally {
       setSubmitting(false);
