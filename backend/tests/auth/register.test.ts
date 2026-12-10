@@ -64,4 +64,39 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(201);
     expect(response.body.user.role).toBe('USER');
   });
+
+  describe('when the email is already registered', () => {
+    beforeEach(async () => {
+      await request(app).post('/api/auth/register').send(validRegistration);
+    });
+
+    it('rejects the same email with 409 EMAIL_TAKEN', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ ...validRegistration, name: 'Someone Else' });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'EMAIL_TAKEN',
+        message: 'An account with this email already exists',
+      });
+    });
+
+    it('treats emails as case-insensitive', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ ...validRegistration, email: 'ADA@Example.COM' });
+
+      expect(response.status).toBe(409);
+      expect(await prisma.user.count()).toBe(1);
+    });
+  });
+
+  it('stores emails in lower case', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validRegistration, email: 'Grace.Hopper@Example.com' });
+
+    expect(response.body.user.email).toBe('grace.hopper@example.com');
+  });
 });
