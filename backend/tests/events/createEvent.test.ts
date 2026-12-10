@@ -67,4 +67,57 @@ describe('POST /api/events', () => {
 
     expect(response.status).toBe(401);
   });
+
+  describe('validation', () => {
+    it.each([
+      ['code is missing', { code: undefined }, 'code'],
+      ['code has characters other than letters, digits and dashes', { code: 'ROCK 2027!' }, 'code'],
+      ['code is shorter than 3 characters', { code: 'AB' }, 'code'],
+      ['name is blank', { name: '  ' }, 'name'],
+      ['name is longer than 120 characters', { name: 'x'.repeat(121) }, 'name'],
+      ['venue is missing', { venue: undefined }, 'venue'],
+      ['category is unknown', { category: 'OPERA' }, 'category'],
+      ['startsAt is missing', { startsAt: undefined }, 'startsAt'],
+      ['startsAt is not a date', { startsAt: 'next friday' }, 'startsAt'],
+      ['startsAt has no timezone', { startsAt: '2030-01-01T19:00:00' }, 'startsAt'],
+      ['startsAt is in the past', { startsAt: '2020-01-01T19:00:00Z' }, 'startsAt'],
+      ['price is negative', { price: -1 }, 'price'],
+      ['price has more than 2 decimal places', { price: 10.999 }, 'price'],
+      ['price is a string', { price: '49.99' }, 'price'],
+      ['seatsAvailable is negative', { seatsAvailable: -5 }, 'seatsAvailable'],
+      ['seatsAvailable is not a whole number', { seatsAvailable: 10.5 }, 'seatsAvailable'],
+    ])('rejects the event when %s', async (_case, override, field) => {
+      const response = await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload(override));
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+      expect(response.body.error.details).toEqual(
+        expect.arrayContaining([{ field, message: expect.any(String) }]),
+      );
+      expect(await prisma.event.count()).toBe(0);
+    });
+
+    it('accepts the category in any letter case', async () => {
+      const response = await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ category: 'theatre' }));
+
+      expect(response.status).toBe(201);
+      expect(response.body.event.category).toBe('THEATRE');
+    });
+
+    it('allows free events and events that start with no seats', async () => {
+      const response = await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ price: 0, seatsAvailable: 0 }));
+
+      expect(response.status).toBe(201);
+      expect(response.body.event).toMatchObject({ price: 0, seatsAvailable: 0 });
+    });
+  });
 });
