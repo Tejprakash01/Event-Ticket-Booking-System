@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/* Theme switching is class-based so the user's choice can override the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Two deliberately designed themes:
+ * - light: warm "ticket paper" with ink-dark text and a deep magenta/orange accent
+ * - dark: "box office after dark", near-black with a hot neon gradient
+ * Components only use these tokens, never raw colours.
+ */
+:root {
+  --bg: #f4ecdf;
+  --surface: #fffaf1;
+  --surface-2: #efe4d2;
+  --ink: #1d1424;
+  --muted: #6c5d6f;
+  --line: #d9c9b2;
+  --accent-from: #c8106a;
+  --accent-to: #d65400;
+  --accent-ink: #b0105f;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --success: #12733d;
+  --ring: #c8106a;
+  --shadow: 0 1px 0 rgb(29 20 36 / 0.06), 0 12px 28px -18px rgb(29 20 36 / 0.45);
+}
+
+.dark {
+  --bg: #0c0a10;
+  --surface: #17141d;
+  --surface-2: #211d29;
+  --ink: #f6f0e8;
+  --muted: #a99db0;
+  --line: #322c3b;
+  --accent-from: #ff2d8a;
+  --accent-to: #ff7a1a;
+  --accent-ink: #ff5fa8;
+  --on-accent: #12060c;
+  --danger: #ff6b5e;
+  --success: #4ade80;
+  --ring: #ff5fa8;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 0.03), 0 18px 40px -20px rgb(255 45 138 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent-ink);
+  --color-accent-from: var(--accent-from);
+  --color-accent-to: var(--accent-to);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --shadow-ticket: var(--shadow);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-dvh font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility bg-accent-gradient {
+  background-image: linear-gradient(100deg, var(--accent-from), var(--accent-to));
+}
+
+@utility text-accent-gradient {
+  background-image: linear-gradient(100deg, var(--accent-from), var(--accent-to));
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * Ticket silhouette: two half-circle notches punched out where the stub
+ * tears off. --notch-at sets how far down (or across) the notches sit.
+ */
+@utility ticket-notched {
+  --notch: 11px;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-at, 50%), #0000 98%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-at, 50%), #0000 98%, #000) right / 51%
+      100% no-repeat;
+}
+
+@utility perforation {
+  background-image: linear-gradient(var(--line) 55%, transparent 0);
+  background-size: 2px 10px;
+  background-repeat: repeat-y;
+}
+
+@utility perforation-x {
+  background-image: linear-gradient(90deg, var(--line) 55%, transparent 0);
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
+}
