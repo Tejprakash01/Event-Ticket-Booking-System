@@ -1,9 +1,13 @@
 import { toEventResponse, type EventResponse } from '../domain/event';
 import { toCents } from '../domain/money';
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, NotFoundError } from '../errors/AppError';
 import { UniqueConstraintError } from '../repositories/errors';
-import type { EventRepository } from '../repositories/eventRepository';
-import type { CreateEventInput, SearchEventsQuery } from '../validation/eventSchemas';
+import type { EventChanges, EventRepository } from '../repositories/eventRepository';
+import type {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from '../validation/eventSchemas';
 
 /** Source of the current time; injectable so time-based rules are testable. */
 export type Clock = () => Date;
@@ -34,17 +38,44 @@ export class EventService {
   }
 
   async create({ price, ...details }: CreateEventInput): Promise<EventResponse> {
+    const event = await this.rejectingDuplicateCode(details.code, () =>
+      this.events.create({ ...details, priceCents: toCents(price) }),
+    );
+    return toEventResponse(event);
+  }
+
+  async update(
+    id: string,
+    // seatsAvailable is typed `never` by the schema; it is only destructured away here.
+    { price, seatsAvailable: _seats, ...details }: UpdateEventInput,
+  ): Promise<EventResponse> {
+    const changes: EventChanges = {
+      ...details,
+      ...(price !== undefined && { priceCents: toCents(price) }),
+    };
+    const event = await this.rejectingDuplicateCode(details.code, () =>
+      this.events.update(id, changes),
+    );
+    if (!event) throw eventNotFound();
+    return toEventResponse(event);
+  }
+
+  /** Runs a write that may set an event code, turning a clash into a clear 409. */
+  private async rejectingDuplicateCode<T>(
+    code: string | undefined,
+    write: () => Promise<T>,
+  ): Promise<T> {
     try {
-      const event = await this.events.create({ ...details, priceCents: toCents(price) });
-      return toEventResponse(event);
+      return await write();
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
-        throw new ConflictError(
-          'EVENT_CODE_TAKEN',
-          `An event with code ${details.code} already exists`,
-        );
+        throw new ConflictError('EVENT_CODE_TAKEN', `An event with code ${code} already exists`);
       }
       throw error;
     }
   }
+}
+
+function eventNotFound(): NotFoundError {
+  return new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
 }

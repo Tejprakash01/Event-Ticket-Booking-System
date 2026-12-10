@@ -53,15 +53,36 @@ const seats = z
   .min(0, 'Seats cannot be negative')
   .max(MAX_SEATS, `Seats must be at most ${MAX_SEATS}`);
 
-export const createEventSchema = z.object({
+/** Fields an admin may set when creating or editing an event. */
+const eventDetails = {
   code: eventCode,
   name: requiredText('Name', 120),
   venue: requiredText('Venue', 120),
   category,
   startsAt,
   price,
-  seatsAvailable: seats,
-});
+};
+
+export const createEventSchema = z.object({ ...eventDetails, seatsAvailable: seats });
+
+/**
+ * Partial update of event details. Seat counts are deliberately excluded:
+ * overwriting them would race with concurrent bookings, so they only change
+ * through bookings, cancellations and the add-seats endpoint.
+ */
+export const updateEventSchema = z
+  .object({
+    ...z.object(eventDetails).partial().shape,
+    seatsAvailable: z
+      .never({ error: 'Seats cannot be set directly; use POST /api/events/:id/add-seats' })
+      .optional(),
+  })
+  .refine(
+    (changes) => Object.values(changes).some((value) => value !== undefined),
+    'Provide at least one field to update',
+  );
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 

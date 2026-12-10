@@ -11,13 +11,12 @@ export class UniqueConstraintError extends Error {
   }
 }
 
-/** Prisma's error code for "Unique constraint failed". */
+/** Prisma error codes this layer translates. */
 const PRISMA_UNIQUE_VIOLATION = 'P2002';
+const PRISMA_RECORD_NOT_FOUND = 'P2025';
 
-function isPrismaUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError && error.code === PRISMA_UNIQUE_VIOLATION
-  );
+function hasPrismaCode(error: unknown, code: string): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }
 
 /**
@@ -28,7 +27,17 @@ export async function guardUnique<T>(fields: string[], write: () => Promise<T>):
   try {
     return await write();
   } catch (error) {
-    if (isPrismaUniqueViolation(error)) throw new UniqueConstraintError(fields);
+    if (hasPrismaCode(error, PRISMA_UNIQUE_VIOLATION)) throw new UniqueConstraintError(fields);
+    throw error;
+  }
+}
+
+/** Runs a write against a single record and returns null if the record does not exist. */
+export async function nullIfMissing<T>(write: () => Promise<T>): Promise<T | null> {
+  try {
+    return await write();
+  } catch (error) {
+    if (hasPrismaCode(error, PRISMA_RECORD_NOT_FOUND)) return null;
     throw error;
   }
 }

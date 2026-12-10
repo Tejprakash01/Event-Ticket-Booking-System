@@ -1,6 +1,10 @@
 import type { Request, Response } from 'express';
 import type { EventService } from '../services/eventService';
-import { createEventSchema, searchEventsSchema } from '../validation/eventSchemas';
+import {
+  createEventSchema,
+  searchEventsSchema,
+  updateEventSchema,
+} from '../validation/eventSchemas';
 import { parseInput } from '../validation/parseInput';
 
 /** Translates HTTP requests into EventService calls and results into responses. */
@@ -22,5 +26,11 @@ export class EventController {
     const input = parseInput(createEventSchema, req.body);
     const event = await this.events.create(input);
     res.status(201).json({ event });
+  };
+
+  update = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    const changes = parseInput(updateEventSchema, req.body);
+    const event = await this.events.update(req.params.id, changes);
+    res.json({ event });
   };
 }

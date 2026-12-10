@@ -1,6 +1,6 @@
 import type { EventCategory, EventRecord } from '../domain/event';
 import type { PrismaClient } from '../generated/prisma/client';
-import { guardUnique } from './errors';
+import { guardUnique, nullIfMissing } from './errors';
 
 export interface NewEvent {
   code: string;
@@ -11,6 +11,9 @@ export interface NewEvent {
   priceCents: number;
   seatsAvailable: number;
 }
+
+/** Editable event details. Seats are excluded: they change only through seat operations. */
+export type EventChanges = Partial<Omit<NewEvent, 'seatsAvailable'>>;
 
 /** Filters for event searches; every field is optional except the start bound. */
 export interface EventSearchCriteria {
@@ -27,6 +30,11 @@ export interface EventSearchCriteria {
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
   create(event: NewEvent): Promise<EventRecord>;
+  /**
+   * @returns the updated event, or null if no event has this id.
+   * @throws UniqueConstraintError when the new code is already in use.
+   */
+  update(id: string, changes: EventChanges): Promise<EventRecord | null>;
   /** Events matching all given criteria, soonest first. Text matches ignore case. */
   search(criteria: EventSearchCriteria): Promise<EventRecord[]>;
 }
@@ -54,5 +62,11 @@ export class PrismaEventRepository implements EventRepository {
       },
       orderBy: [{ startsAt: 'asc' }, { name: 'asc' }],
     });
+  }
+
+  update(id: string, changes: EventChanges): Promise<EventRecord | null> {
+    return nullIfMissing(() =>
+      guardUnique(['code'], () => this.db.event.update({ where: { id }, data: changes })),
+    );
   }
 }

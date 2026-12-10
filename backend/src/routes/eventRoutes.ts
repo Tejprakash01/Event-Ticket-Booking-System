@@ -10,6 +10,7 @@ export function eventRoutes(controller: EventController, authenticate: RequestHa
   router.get('/', controller.list);
   router.get('/search', controller.search);
   router.post('/', requireRole('ADMIN'), controller.create);
+  router.put('/:id', requireRole('ADMIN'), controller.update);
 
   return router;
 }
