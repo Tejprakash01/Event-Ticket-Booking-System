@@ -1,0 +1,137 @@
+
+ RUN  v5.1.2 ./frontend
+      Coverage enabled with v8
+
+ ✓ src/components/Loading.test.tsx > Loading > explains a slow first load (the free API host sleeps when idle) 151ms
+ ✓ src/lib/api.test.ts > api client > sends JSON bodies and returns the parsed JSON response 10ms
+ ✓ src/lib/api.test.ts > api client > attaches the bearer token when signed in 1ms
+ ✓ src/lib/api.test.ts > api client > sends no Authorization header when signed out 1ms
+ ✓ src/lib/api.test.ts > api client > returns undefined for 204 No Content 1ms
+ ✓ src/lib/api.test.ts > api client > turns the API error format into an ApiError with field messages 2ms
+ ✓ src/lib/api.test.ts > api client > uses the server message for business-rule errors 1ms
+ ✓ src/lib/api.test.ts > api client > reports an unreachable server as a network error 1ms
+ ✓ src/lib/api.test.ts > api client > copes with an error response that is not JSON 1ms
+ ✓ src/lib/api.test.ts > api client > signals an ended session when the token is rejected (TOKEN_EXPIRED) 1ms
+ ✓ src/lib/api.test.ts > api client > signals an ended session when the token is rejected (INVALID_TOKEN) 1ms
+ ✓ src/lib/api.test.ts > api client > does not treat wrong login details as an ended session 1ms
+ ✓ src/lib/api.test.ts > api client > prefixes paths with the API base URL when one is configured 1ms
+ ✓ src/auth/session.test.ts > stored session > round-trips a session through localStorage 4ms
+ ✓ src/auth/session.test.ts > stored session > is empty when nothing is stored 1ms
+ ✓ src/auth/session.test.ts > stored session > drops a session whose token has already expired 1ms
+ ✓ src/auth/session.test.ts > stored session > ignores corrupt stored data instead of crashing 0ms
+ ✓ src/auth/session.test.ts > stored session > clears the session 0ms
+ ✓ src/test/smoke.test.ts > test environment > runs in a DOM with jest-dom matchers 12ms
+ ✓ src/lib/config.test.ts > apiBaseUrl > is empty by default, so requests stay same-origin (Vite proxy in development) 2ms
+ ✓ src/lib/config.test.ts > apiBaseUrl > uses VITE_API_URL without a trailing slash 1ms
+ ✓ src/lib/events.test.ts > availability > is bookable with seats left before the start 3ms
+ ✓ src/lib/events.test.ts > availability > is sold out with no seats left 0ms
+ ✓ src/lib/events.test.ts > availability > cannot be booked once it has started, even with seats left 0ms
+ ✓ src/lib/events.test.ts > buildSearchQuery > is empty when no filter is set, so the plain upcoming list is used 0ms
+ ✓ src/lib/events.test.ts > buildSearchQuery > passes trimmed text, category and prices through 0ms
+ ✓ src/lib/events.test.ts > buildSearchQuery > turns the date range into whole local days with a timezone 0ms
+ ✓ src/components/ThemeToggle.test.tsx > ThemeToggle > follows the system preference when the user has not chosen 147ms
+ ✓ src/components/ThemeToggle.test.tsx > ThemeToggle > uses light when the system prefers light 7ms
+ ✓ src/components/ThemeToggle.test.tsx > ThemeToggle > a saved choice wins over the system preference 6ms
+ ✓ src/components/ThemeToggle.test.tsx > ThemeToggle > toggles the theme and remembers the choice 51ms
+ ✓ src/components/Toast.test.tsx > toasts > announces messages in a polite live region that exists up front 216ms
+ ✓ src/components/ThemeToggle.test.tsx > ThemeToggle > tracks system changes until the user picks a theme 47ms
+ ✓ src/components/Toast.test.tsx > toasts > can be dismissed 88ms
+ ✓ src/components/Toast.test.tsx > toasts > clears itself after a few seconds 23ms
+ ✓ src/components/Toast.test.tsx > toasts > stacks at most three, dropping the oldest 236ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > lists upcoming bookings separately from past and cancelled ones 329ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > shows upcoming events as tickets with the key details 316ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > marks sold-out events and disables booking 64ms
+ ✓ src/pages/AdminPage.test.tsx > admin: event list > lists events with their code, date, price and seats 340ms
+ ✓ src/pages/AdminPage.test.tsx > admin: event list > has an empty state 33ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > opens with one ticket selected, focused, and the total shown 385ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > offers Cancel only on confirmed bookings for events not yet started 102ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > disables booking for an event that has already started 66ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > shows a friendly empty state 31ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > cancels after confirmation and shows the booking as cancelled 171ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > shows load errors with a retry 138ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > can back out of cancelling without calling the API 135ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > adjusts the quantity with the stepper, capped at the seats left 369ms
+ ✓ src/pages/auth.test.tsx > logging in > signs in and lands on the events dashboard 861ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows why the server refused to cancel 138ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > has an empty state that points to the events 42ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows load errors with a retry 66ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > rejects 0 tickets without calling the API 290ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > rejects 1.5 tickets without calling the API 264ms
+ ✓ src/pages/auth.test.tsx > logging in > shows the server message for wrong details and stays on the form 621ms
+ ✓ src/pages/auth.test.tsx > logging in > asks for missing fields without calling the API 79ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > rejects 6 tickets without calling the API 234ms
+ ✓ src/pages/AdminPage.test.tsx > admin: creating an event > creates an event and adds it to the list 1191ms
+ ✓ src/pages/EventsPage.test.tsx > searching and filtering > searches by name, venue, category, dates and price 1044ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > books, confirms, and updates the seats left on the ticket 302ms
+ ✓ src/pages/EventsPage.test.tsx > searching and filtering > says when nothing matches and clears back to all upcoming events 298ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > shows the reason when the server refuses the booking 138ms
+ ✓ src/pages/AdminPage.test.tsx > admin: creating an event > checks the form before sending 508ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > closes on Escape and returns focus to the Book button 130ms
+ ✓ src/pages/auth.test.tsx > logging in > sends signed-out visitors to login and back to where they were going 587ms
+ ✓ src/pages/auth.test.tsx > logging in > skips the login page when already signed in 24ms
+ ✓ src/components/BookingDialog.test.tsx > booking tickets > keeps keyboard focus inside the dialog 424ms
+ ✓ src/pages/EventsPage.test.tsx > searching and filtering > catches an impossible price or date range before searching 711ms
+ ✓ src/pages/EventsPage.test.tsx > searching and filtering > tucks the extra filters behind a Filters button that counts active ones 357ms
+ ✓ src/pages/auth.test.tsx > registering > creates an account and signs straight in 800ms
+ ✓ src/pages/AdminPage.test.tsx > admin: creating an event > reports an event code that is already taken 1083ms
+ ✓ src/pages/auth.test.tsx > registering > requires a password of at least 8 characters before submitting 637ms
+ ✓ src/pages/AdminPage.test.tsx > admin: creating an event > rejects a start time in the past before sending 1104ms
+ ✓ src/pages/auth.test.tsx > registering > shows server field errors next to the matching input 736ms
+ ✓ src/pages/AdminPage.test.tsx > admin: editing an event > opens prefilled and sends only the changed fields 652ms
+ ✓ src/pages/auth.test.tsx > registering > reports an email that is already registered 709ms
+ ✓ src/pages/auth.test.tsx > the signed-in session > logs out and forgets the session 92ms
+ ✓ src/pages/AdminPage.test.tsx > admin: editing an event > does not send a request when nothing changed 143ms
+ ✓ src/pages/auth.test.tsx > the signed-in session > returns to login with a notice when the server says the session expired 33ms
+ ✓ src/pages/auth.test.tsx > the signed-in session > shows the Admin link only to admins 44ms
+ ✓ src/pages/auth.test.tsx > the signed-in session > keeps non-admins out of the admin page 21ms
+ ✓ src/pages/AdminPage.test.tsx > admin: adding seats > adds seats and shows the new total 221ms
+ ✓ src/pages/AdminPage.test.tsx > admin: adding seats > rejects 0 seats without calling the API 226ms
+ ✓ src/pages/AdminPage.test.tsx > admin: adding seats > rejects 2.5 seats without calling the API 233ms
+ ✓ src/pages/AdminPage.test.tsx > admin: adding seats > shows the seat limit message from the server 294ms
+ ✓ src/pages/AdminPage.test.tsx > admin: deleting an event > deletes after confirmation and removes the row 157ms
+ ✓ src/pages/AdminPage.test.tsx > admin: deleting an event > explains when an event with bookings cannot be deleted 153ms
+
+ Test Files  13 passed (13)
+      Tests  88 passed (88)
+   Start at  01:38:56
+   Duration  20.28s (environment 67%, setup 16%, tests 11%, import 5%, worker 1%, transform 1%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   95.42 |       90 |   97.32 |   97.71 |                   
+ src               |   66.66 |      100 |   66.66 |   66.66 |                   
+  App.tsx          |   66.66 |      100 |   66.66 |   66.66 | 55                
+ src/auth          |   97.18 |    92.85 |     100 |    98.5 |                   
+  AuthContext.tsx  |   97.14 |       75 |     100 |     100 | 97                
+  session.ts       |   95.45 |    93.75 |     100 |   95.23 | 45                
+ src/components    |   95.69 |    91.74 |   95.31 |    95.9 |                   
+  ...ingDialog.tsx |   97.29 |    91.66 |   83.33 |   97.22 | 110               
+  Dialog.tsx       |      85 |    71.42 |      75 |      85 | ...15-116,122-123 
+  Toast.tsx        |   96.87 |       50 |     100 |     100 | 104               
+ ...mponents/admin |   95.45 |    93.33 |     100 |     100 |                   
+  ...atsDialog.tsx |   88.23 |    83.33 |     100 |     100 | 11,14             
+ src/lib           |    93.6 |    88.16 |   98.64 |    98.5 |                   
+  api.ts           |     100 |    96.29 |     100 |     100 | 105               
+  eventForm.ts     |   83.05 |     75.6 |     100 |     100 | ...70,72-73,79,86 
+  events.ts        |   94.11 |    94.87 |     100 |   93.33 | 76,78             
+  format.ts        |     100 |       80 |     100 |     100 | 5,45              
+  theme.ts         |   94.44 |       90 |     100 |   93.33 | 12                
+  tickets.ts       |   92.85 |    83.33 |     100 |     100 | 13,19             
+  useAsync.ts      |     100 |     87.5 |     100 |     100 | 43                
+  useForm.ts       |   94.28 |       90 |      90 |     100 | 52                
+ src/pages         |   99.01 |    89.28 |   98.07 |   98.87 |                   
+  AdminPage.tsx    |     100 |    83.33 |     100 |     100 | 56,86             
+  EventsPage.tsx   |     100 |       90 |     100 |     100 | 26,48             
+  ...kingsPage.tsx |     100 |    93.33 |     100 |     100 | 14-26             
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 6                 
+  RegisterPage.tsx |     100 |       75 |     100 |     100 | 13-14             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 95.42% ( 626/656 )
+Branches     : 90% ( 378/420 )
+Functions    : 97.32% ( 218/224 )
+Lines        : 97.71% ( 557/570 )
+================================================================================
