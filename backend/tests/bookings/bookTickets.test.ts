@@ -100,4 +100,72 @@ describe('POST /api/events/:id/book', () => {
 
     expect(response.status).toBe(401);
   });
+
+  describe('ticket count rules', () => {
+    it.each([
+      ['zero tickets', { tickets: 0 }],
+      ['a negative number', { tickets: -2 }],
+      ['a decimal number', { tickets: 1.5 }],
+      ['a numeric string', { tickets: '2' }],
+      ['null', { tickets: null }],
+      ['a missing tickets field', {}],
+      ['an absurdly large number', { tickets: 1e12 }],
+    ])('rejects %s with 400 and leaves seats unchanged', async (_case, body) => {
+      const event = await insertEvent({ seatsAvailable: 10 });
+
+      const response = await book(event.id, body);
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+      expect(response.body.error.details).toEqual([
+        { field: 'tickets', message: expect.any(String) },
+      ]);
+      expect(await seatsLeft(event.id)).toBe(10);
+      expect(await prisma.booking.count()).toBe(0);
+    });
+
+    it('rejects a request with no body', async () => {
+      const event = await insertEvent({ seatsAvailable: 10 });
+
+      const response = await request(app).post(`/api/events/${event.id}/book`).set(user.auth);
+
+      expect(response.status).toBe(400);
+      expect(await seatsLeft(event.id)).toBe(10);
+    });
+
+    it('rejects more tickets than seats available with 409, leaving seats unchanged', async () => {
+      const event = await insertEvent({ seatsAvailable: 3 });
+
+      const response = await book(event.id, { tickets: 4 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'NOT_ENOUGH_SEATS',
+        message: 'Only 3 seats are left for this event',
+      });
+      expect(await seatsLeft(event.id)).toBe(3);
+      expect(await prisma.booking.count()).toBe(0);
+    });
+
+    it('uses the singular when exactly one seat is left', async () => {
+      const event = await insertEvent({ seatsAvailable: 1 });
+
+      const response = await book(event.id, { tickets: 2 });
+
+      expect(response.body.error.message).toBe('Only 1 seat is left for this event');
+    });
+
+    it('says the event is sold out when no seats are left', async () => {
+      const event = await insertEvent({ seatsAvailable: 0 });
+
+      const response = await book(event.id, { tickets: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'NOT_ENOUGH_SEATS',
+        message: 'This event is sold out',
+      });
+      expect(await seatsLeft(event.id)).toBe(0);
+    });
+  });
 });
