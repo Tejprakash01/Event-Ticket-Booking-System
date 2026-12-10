@@ -120,4 +120,39 @@ describe('POST /api/events', () => {
       expect(response.body.event).toMatchObject({ price: 0, seatsAvailable: 0 });
     });
   });
+
+  describe('unique event code', () => {
+    it('rejects a code that already exists with 409 EVENT_CODE_TAKEN', async () => {
+      await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ code: 'ROCK-2027' }));
+
+      const response = await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ code: 'ROCK-2027', name: 'A different event' }));
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'EVENT_CODE_TAKEN',
+        message: 'An event with code ROCK-2027 already exists',
+      });
+      expect(await prisma.event.count()).toBe(1);
+    });
+
+    it('treats codes that differ only in letter case as the same code', async () => {
+      await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ code: 'ROCK-2027' }));
+
+      const response = await request(app)
+        .post('/api/events')
+        .set(admin.auth)
+        .send(eventPayload({ code: 'rock-2027' }));
+
+      expect(response.status).toBe(409);
+    });
+  });
 });
