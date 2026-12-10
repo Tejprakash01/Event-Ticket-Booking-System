@@ -16,6 +16,8 @@ export interface NewEvent {
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
   create(event: NewEvent): Promise<EventRecord>;
+  /** Events starting after `now`, soonest first. */
+  listUpcoming(now: Date): Promise<EventRecord[]>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -23,5 +25,12 @@ export class PrismaEventRepository implements EventRepository {
 
   create(event: NewEvent): Promise<EventRecord> {
     return guardUnique(['code'], () => this.db.event.create({ data: event }));
+  }
+
+  listUpcoming(now: Date): Promise<EventRecord[]> {
+    return this.db.event.findMany({
+      where: { startsAt: { gt: now } },
+      orderBy: [{ startsAt: 'asc' }, { name: 'asc' }],
+    });
   }
 }

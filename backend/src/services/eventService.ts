@@ -5,8 +5,19 @@ import { UniqueConstraintError } from '../repositories/errors';
 import type { EventRepository } from '../repositories/eventRepository';
 import type { CreateEventInput } from '../validation/eventSchemas';
 
+/** Source of the current time; injectable so time-based rules are testable. */
+export type Clock = () => Date;
+
 export class EventService {
-  constructor(private readonly events: EventRepository) {}
+  constructor(
+    private readonly events: EventRepository,
+    private readonly now: Clock = () => new Date(),
+  ) {}
+
+  async listUpcoming(): Promise<EventResponse[]> {
+    const events = await this.events.listUpcoming(this.now());
+    return events.map(toEventResponse);
+  }
 
   async create({ price, ...details }: CreateEventInput): Promise<EventResponse> {
     try {

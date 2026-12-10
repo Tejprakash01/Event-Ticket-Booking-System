@@ -7,6 +7,11 @@ import { parseInput } from '../validation/parseInput';
 export class EventController {
   constructor(private readonly events: EventService) {}
 
+  list = async (_req: Request, res: Response): Promise<void> => {
+    const events = await this.events.listUpcoming();
+    res.json({ events });
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     const input = parseInput(createEventSchema, req.body);
     const event = await this.events.create(input);

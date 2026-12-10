@@ -7,6 +7,7 @@ export function eventRoutes(controller: EventController, authenticate: RequestHa
   const router = Router();
   router.use(authenticate);
 
+  router.get('/', controller.list);
   router.post('/', requireRole('ADMIN'), controller.create);
 
   return router;
