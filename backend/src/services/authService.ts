@@ -22,6 +22,12 @@ export interface AuthResult {
 }
 
 export class AuthService {
+  /**
+   * Hash compared against when an email is unknown, so failed logins cost the
+   * same bcrypt work whether or not the account exists. Created lazily, once.
+   */
+  private decoyHash?: Promise<string>;
+
   constructor(
     private readonly users: UserRepository,
     private readonly passwords: PasswordHasher,
@@ -50,13 +56,18 @@ export class AuthService {
    */
   async login({ email, password }: LoginInput): Promise<AuthResult> {
     const user = await this.users.findByEmail(normaliseEmail(email));
-    const passwordMatches =
-      user !== null && (await this.passwords.matches(password, user.passwordHash));
+    const hashToCheck = user?.passwordHash ?? (await this.getDecoyHash());
+    const passwordMatches = await this.passwords.matches(password, hashToCheck);
 
     if (!user || !passwordMatches) {
       throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
     }
     return this.authenticated(toPublicUser(user));
+  }
+
+  private getDecoyHash(): Promise<string> {
+    this.decoyHash ??= this.passwords.hash('decoy-password-for-unknown-accounts');
+    return this.decoyHash;
   }
 
   private authenticated(user: PublicUser): AuthResult {
