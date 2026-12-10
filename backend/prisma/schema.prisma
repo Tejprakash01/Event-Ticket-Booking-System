@@ -16,13 +16,14 @@ enum Role {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String    @id @default(uuid())
+  email        String    @unique
   name         String
   passwordHash String
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
 
   @@map("users")
 }
@@ -49,8 +50,36 @@ model Event {
   seatsAvailable Int
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
+  bookings       Booking[]
 
   @@index([startsAt])
   @@index([category])
   @@map("events")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId         String
+  /// Cascade only ever removes cancelled bookings: the service refuses to
+  /// delete an event that still has confirmed ones.
+  event           Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets         Int
+  /// Ticket price when the booking was made; later price changes do not affect it.
+  unitPriceCents  Int
+  /// 64-bit: max price x max tickets would overflow a 32-bit integer.
+  totalPriceCents BigInt
+  status          BookingStatus @default(CONFIRMED)
+  bookedAt        DateTime      @default(now())
+  cancelledAt     DateTime?
+
+  @@index([userId, bookedAt])
+  @@index([eventId, status])
+  @@map("bookings")
 }
