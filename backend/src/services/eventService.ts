@@ -14,9 +14,9 @@ export class EventService {
     private readonly now: Clock = () => new Date(),
   ) {}
 
-  async listUpcoming(): Promise<EventResponse[]> {
-    const events = await this.events.listUpcoming(this.now());
-    return events.map(toEventResponse);
+  /** Upcoming events are simply a search with no filters. */
+  listUpcoming(): Promise<EventResponse[]> {
+    return this.search({});
   }
 
   /** Without an explicit `from`, searches only cover events that have not started. */

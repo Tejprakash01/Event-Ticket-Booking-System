@@ -27,8 +27,6 @@ export interface EventSearchCriteria {
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
   create(event: NewEvent): Promise<EventRecord>;
-  /** Events starting after `now`, soonest first. */
-  listUpcoming(now: Date): Promise<EventRecord[]>;
   /** Events matching all given criteria, soonest first. Text matches ignore case. */
   search(criteria: EventSearchCriteria): Promise<EventRecord[]>;
 }
@@ -38,13 +36,6 @@ export class PrismaEventRepository implements EventRepository {
 
   create(event: NewEvent): Promise<EventRecord> {
     return guardUnique(['code'], () => this.db.event.create({ data: event }));
-  }
-
-  listUpcoming(now: Date): Promise<EventRecord[]> {
-    return this.db.event.findMany({
-      where: { startsAt: { gt: now } },
-      orderBy: [{ startsAt: 'asc' }, { name: 'asc' }],
-    });
   }
 
   search(criteria: EventSearchCriteria): Promise<EventRecord[]> {
