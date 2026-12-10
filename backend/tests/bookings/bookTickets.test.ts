@@ -3,7 +3,7 @@ import { createApp } from '../../src/app';
 import { prisma } from '../../src/db/prisma';
 import { createUser, type TestUser } from '../helpers/auth';
 import { disconnectDatabase, resetDatabase } from '../helpers/database';
-import { insertEvent } from '../helpers/events';
+import { daysFromNow, insertEvent } from '../helpers/events';
 
 const app = createApp();
 let user: TestUser;
@@ -166,6 +166,40 @@ describe('POST /api/events/:id/book', () => {
         message: 'This event is sold out',
       });
       expect(await seatsLeft(event.id)).toBe(0);
+    });
+  });
+
+  describe('event state', () => {
+    it('rejects booking an event that has already started, leaving seats unchanged', async () => {
+      const event = await insertEvent({ startsAt: daysFromNow(-1), seatsAvailable: 10 });
+
+      const response = await book(event.id, { tickets: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'EVENT_ALREADY_STARTED',
+        message: 'This event has already started and can no longer be booked',
+      });
+      expect(await seatsLeft(event.id)).toBe(10);
+      expect(await prisma.booking.count()).toBe(0);
+    });
+
+    it('reports a started event as started even when it is also sold out', async () => {
+      const event = await insertEvent({ startsAt: daysFromNow(-1), seatsAvailable: 0 });
+
+      const response = await book(event.id, { tickets: 1 });
+
+      expect(response.body.error.code).toBe('EVENT_ALREADY_STARTED');
+    });
+
+    it.each([
+      ['an event id that does not exist', '7d8f7f5e-5f4b-4a59-9a3e-1c8f3f0f0b1a'],
+      ['a malformed event id', 'not-a-uuid'],
+    ])('returns 404 EVENT_NOT_FOUND for %s', async (_case, eventId) => {
+      const response = await book(eventId, { tickets: 1 });
+
+      expect(response.status).toBe(404);
+      expect(response.body.error).toEqual({ code: 'EVENT_NOT_FOUND', message: 'Event not found' });
     });
   });
 });
