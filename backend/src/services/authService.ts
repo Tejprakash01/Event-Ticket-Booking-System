@@ -1,4 +1,6 @@
+import { ConflictError } from '../errors/AppError';
 import { toPublicUser, type PublicUser } from '../domain/user';
+import { UniqueConstraintError } from '../repositories/errors';
 import type { UserRepository } from '../repositories/userRepository';
 import type { PasswordHasher } from './passwordHasher';
 import type { TokenService } from './tokenService';
@@ -24,11 +26,25 @@ export class AuthService {
   /** Creates a regular USER account. Admins are only ever created by the seed script. */
   async register({ name, email, password }: RegisterInput): Promise<AuthResult> {
     const passwordHash = await this.passwords.hash(password);
-    const user = await this.users.create({ name, email, passwordHash });
-    return this.authenticated(toPublicUser(user));
+    try {
+      const user = await this.users.create({ name, email: normaliseEmail(email), passwordHash });
+      return this.authenticated(toPublicUser(user));
+    } catch (error) {
+      // Rely on the database's unique index rather than a "check then insert",
+      // which would let two simultaneous sign-ups with one email both succeed.
+      if (error instanceof UniqueConstraintError) {
+        throw new ConflictError('EMAIL_TAKEN', 'An account with this email already exists');
+      }
+      throw error;
+    }
   }
 
   private authenticated(user: PublicUser): AuthResult {
     return { user, token: this.tokens.issue({ userId: user.id, role: user.role }) };
   }
+}
+
+/** Emails are compared case-insensitively, so they are stored in one canonical form. */
+function normaliseEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
