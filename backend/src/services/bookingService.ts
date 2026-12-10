@@ -2,18 +2,29 @@ import { toBookingResponse, type BookingResponse } from '../domain/booking';
 import { ConflictError, NotFoundError } from '../errors/AppError';
 import type { BookingRepository } from '../repositories/bookingRepository';
 
-export class BookingService {
-  constructor(private readonly bookings: BookingRepository) {}
+/** Source of the current time; injectable so time-based rules are testable. */
+export type Clock = () => Date;
 
-  /** Books `tickets` seats for the user; rejects when the event does not have enough left. */
+export class BookingService {
+  constructor(
+    private readonly bookings: BookingRepository,
+    private readonly now: Clock = () => new Date(),
+  ) {}
+
+  /** Books `tickets` seats for the user, if the event has not started and has enough left. */
   async book(userId: string, eventId: string, tickets: number): Promise<BookingResponse> {
-    const outcome = await this.bookings.book({ userId, eventId, tickets });
+    const outcome = await this.bookings.book({ userId, eventId, tickets, now: this.now() });
 
     switch (outcome.result) {
       case 'BOOKED':
         return toBookingResponse(outcome.booking);
       case 'EVENT_NOT_FOUND':
         throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+      case 'EVENT_ALREADY_STARTED':
+        throw new ConflictError(
+          'EVENT_ALREADY_STARTED',
+          'This event has already started and can no longer be booked',
+        );
       case 'NOT_ENOUGH_SEATS':
         throw new ConflictError('NOT_ENOUGH_SEATS', notEnoughSeatsMessage(outcome.seatsAvailable));
     }
