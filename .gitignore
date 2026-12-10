@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment files (examples are committed, real values are not)
+.env
+.env.*
+!.env.example
+
+# Tooling / OS noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+playwright-report/
+test-results/
+
+# Assessment brief (kept locally, not part of the submission)
+*.pdf

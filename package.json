@@ -1,0 +1,12 @@
+{
+  "name": "event-ticket-booking",
+  "private": true,
+  "description": "Full-stack event ticket booking system (Incubyte TDD kata)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
