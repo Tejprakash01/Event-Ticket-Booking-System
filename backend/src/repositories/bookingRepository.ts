@@ -7,25 +7,34 @@ export interface BookingRequest {
   tickets: number;
 }
 
+/** What happened when trying to book; the service decides how to report failures. */
+export type BookingOutcome =
+  | { result: 'BOOKED'; booking: BookingRecord }
+  | { result: 'EVENT_NOT_FOUND' }
+  | { result: 'NOT_ENOUGH_SEATS'; seatsAvailable: number };
+
 /** Persistence boundary for bookings; services depend on this, not on Prisma. */
 export interface BookingRepository {
-  /** Takes seats from the event and records the booking. Null if the event does not exist. */
-  book(request: BookingRequest): Promise<BookingRecord | null>;
+  /** Takes seats from the event and records the booking, if enough seats are left. */
+  book(request: BookingRequest): Promise<BookingOutcome>;
 }
 
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  book({ userId, eventId, tickets }: BookingRequest): Promise<BookingRecord | null> {
-    return this.db.$transaction(async (tx) => {
+  book({ userId, eventId, tickets }: BookingRequest): Promise<BookingOutcome> {
+    return this.db.$transaction(async (tx): Promise<BookingOutcome> => {
       const event = await tx.event.findUnique({ where: { id: eventId } });
-      if (!event) return null;
+      if (!event) return { result: 'EVENT_NOT_FOUND' };
+      if (event.seatsAvailable < tickets) {
+        return { result: 'NOT_ENOUGH_SEATS', seatsAvailable: event.seatsAvailable };
+      }
 
       await tx.event.update({
         where: { id: eventId },
         data: { seatsAvailable: { decrement: tickets } },
       });
-      return tx.booking.create({
+      const booking = await tx.booking.create({
         data: {
           userId,
           eventId,
@@ -35,6 +44,7 @@ export class PrismaBookingRepository implements BookingRepository {
         },
         include: { event: true },
       });
+      return { result: 'BOOKED', booking };
     });
   }
 }

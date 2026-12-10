@@ -1,5 +1,8 @@
 import { fromCents } from './money';
 
+/** Upper bound for any seat or ticket count; keeps values well inside 32-bit integers. */
+export const MAX_SEATS = 1_000_000;
+
 export const EVENT_CATEGORIES = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE', 'OTHER'] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 

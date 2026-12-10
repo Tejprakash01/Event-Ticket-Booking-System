@@ -1,9 +1,8 @@
 import { z } from 'zod';
-import { EVENT_CATEGORIES } from '../domain/event';
+import { EVENT_CATEGORIES, MAX_SEATS } from '../domain/event';
 
-/** Upper bounds keep values well inside Postgres' 32-bit integer columns. */
+/** Upper bound keeps cent values well inside Postgres' 32-bit integer columns. */
 const MAX_PRICE = 1_000_000;
-const MAX_SEATS = 1_000_000;
 const MAX_TEXT_LENGTH = 120;
 
 const requiredText = (label: string) =>
