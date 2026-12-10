@@ -51,3 +51,27 @@ describe('booking the last seats at the same time', () => {
     expect(stored.seatsAvailable).toBe(1);
   });
 });
+
+describe('deleting an event while someone books it', () => {
+  it('never deletes a confirmed booking: either the delete or the booking loses', async () => {
+    const [admin, user] = [await createUser('ADMIN'), await createUser()];
+
+    // Repeat to give the two requests many chances to interleave.
+    for (let round = 0; round < 10; round += 1) {
+      const event = await insertEvent({ seatsAvailable: 5 });
+
+      const [bookResponse, deleteResponse] = await Promise.all([
+        request(app).post(`/api/events/${event.id}/book`).set(user.auth).send({ tickets: 1 }),
+        request(app).delete(`/api/events/${event.id}`).set(admin.auth),
+      ]);
+
+      if (deleteResponse.status === 204) {
+        expect(bookResponse.status).toBe(404);
+      } else {
+        expect(deleteResponse.status).toBe(409);
+        expect(bookResponse.status).toBe(201);
+        expect(await prisma.booking.count({ where: { eventId: event.id } })).toBe(1);
+      }
+    }
+  });
+});
