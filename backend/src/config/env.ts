@@ -9,6 +9,8 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('1d'),
   // Lower in tests for speed; 10+ in real environments.
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(10),
+  // Register + login attempts allowed per client per 15 minutes.
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
 });
 
 export interface AppConfig {
@@ -18,6 +20,7 @@ export interface AppConfig {
   jwtSecret: string;
   jwtExpiresIn: string;
   bcryptRounds: number;
+  authRateLimitMax: number;
 }
 
 /**
@@ -42,5 +45,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     jwtSecret: values.JWT_SECRET,
     jwtExpiresIn: values.JWT_EXPIRES_IN,
     bcryptRounds: values.BCRYPT_ROUNDS,
+    authRateLimitMax: values.AUTH_RATE_LIMIT_MAX,
   };
 }

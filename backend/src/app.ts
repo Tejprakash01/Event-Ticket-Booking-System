@@ -7,6 +7,7 @@ import { EventController } from './controllers/eventController';
 import { prisma } from './db/prisma';
 import { authenticate } from './middleware/authenticate';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { authRateLimiter } from './middleware/rateLimit';
 import { PrismaBookingRepository } from './repositories/bookingRepository';
 import { PrismaEventRepository } from './repositories/eventRepository';
 import { PrismaUserRepository } from './repositories/userRepository';
@@ -38,6 +39,11 @@ export function createApp(config: AppConfig = loadConfig()): Express {
   const requireAuth = authenticate(tokens);
 
   const app = express();
+  if (config.nodeEnv === 'production') {
+    // Behind the hosting platform's proxy: trust its X-Forwarded-For so
+    // req.ip (and so rate limiting) sees the real client address.
+    app.set('trust proxy', 1);
+  }
   // helmet sets security headers (CSP, nosniff, frame options...) and removes X-Powered-By.
   app.use(helmet());
   // No legitimate request body comes close to 10 kB; refuse anything larger early.
@@ -46,7 +52,10 @@ export function createApp(config: AppConfig = loadConfig()): Express {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  app.use('/api/auth', authRoutes(new AuthController(authService)));
+  app.use(
+    '/api/auth',
+    authRoutes(new AuthController(authService), authRateLimiter(config.authRateLimitMax)),
+  );
   app.use('/api/events', eventRoutes(new EventController(eventService), requireAuth));
   app.use('/api', bookingRoutes(new BookingController(bookingService), requireAuth));
 
