@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       jwtSecret: validEnv.JWT_SECRET,
       jwtExpiresIn: '1d',
       bcryptRounds: 10,
+      authRateLimitMax: 20,
     });
   });
 
@@ -26,11 +27,13 @@ describe('loadConfig', () => {
       PORT: '8080',
       JWT_EXPIRES_IN: '2h',
       BCRYPT_ROUNDS: '4',
+      AUTH_RATE_LIMIT_MAX: '100',
     });
 
     expect(config.port).toBe(8080);
     expect(config.jwtExpiresIn).toBe('2h');
     expect(config.bcryptRounds).toBe(4);
+    expect(config.authRateLimitMax).toBe(100);
   });
 
   it('fails fast when a required variable is missing', () => {
