@@ -32,6 +32,11 @@ export type AddSeatsOutcome =
   | { result: 'EVENT_NOT_FOUND' }
   | { result: 'SEAT_LIMIT_EXCEEDED'; seatsAvailable: number };
 
+export type DeleteEventOutcome =
+  | { result: 'DELETED' }
+  | { result: 'EVENT_NOT_FOUND' }
+  | { result: 'HAS_CONFIRMED_BOOKINGS'; confirmedBookings: number };
+
 /** Persistence boundary for events; services depend on this, not on Prisma. */
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
@@ -43,8 +48,8 @@ export interface EventRepository {
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
   /** Atomically adds seats, as long as the total stays within MAX_SEATS. */
   addSeats(id: string, seats: number): Promise<AddSeatsOutcome>;
-  /** @returns false if no event has this id. */
-  delete(id: string): Promise<boolean>;
+  /** Deletes the event (and its cancelled bookings) unless it has confirmed bookings. */
+  delete(id: string): Promise<DeleteEventOutcome>;
   /** Events matching all given criteria, soonest first. Text matches ignore case. */
   search(criteria: EventSearchCriteria): Promise<EventRecord[]>;
 }
@@ -80,9 +85,26 @@ export class PrismaEventRepository implements EventRepository {
     );
   }
 
-  async delete(id: string): Promise<boolean> {
-    const deleted = await nullIfMissing(() => this.db.event.delete({ where: { id } }));
-    return deleted !== null;
+  /**
+   * Locks the event row first (SELECT ... FOR UPDATE). Booking takes the same
+   * row lock when it decrements seats, so no booking can slip in between
+   * counting confirmed bookings and deleting. Cancelled bookings go with the
+   * event via ON DELETE CASCADE.
+   */
+  delete(id: string): Promise<DeleteEventOutcome> {
+    return this.db.$transaction(async (tx): Promise<DeleteEventOutcome> => {
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "events" WHERE id = ${id} FOR UPDATE`;
+      if (locked.length === 0) return { result: 'EVENT_NOT_FOUND' };
+
+      const confirmedBookings = await tx.booking.count({
+        where: { eventId: id, status: 'CONFIRMED' },
+      });
+      if (confirmedBookings > 0) return { result: 'HAS_CONFIRMED_BOOKINGS', confirmedBookings };
+
+      await tx.event.delete({ where: { id } });
+      return { result: 'DELETED' };
+    });
   }
 
   /**

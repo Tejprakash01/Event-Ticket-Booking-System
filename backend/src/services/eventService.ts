@@ -75,9 +75,24 @@ export class EventService {
     }
   }
 
+  /** Deletes an event, unless people still hold confirmed tickets for it. */
   async delete(id: string): Promise<void> {
-    const deleted = await this.events.delete(id);
-    if (!deleted) throw eventNotFound();
+    const outcome = await this.events.delete(id);
+
+    switch (outcome.result) {
+      case 'DELETED':
+        return;
+      case 'EVENT_NOT_FOUND':
+        throw eventNotFound();
+      case 'HAS_CONFIRMED_BOOKINGS': {
+        const count = outcome.confirmedBookings;
+        throw new ConflictError(
+          'EVENT_HAS_BOOKINGS',
+          `This event has ${count} confirmed ${count === 1 ? 'booking' : 'bookings'}; ` +
+            `cancel ${count === 1 ? 'it' : 'them'} before deleting the event`,
+        );
+      }
+    }
   }
 
   /** Runs a write that may set an event code, turning a clash into a clear 409. */
