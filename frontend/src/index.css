@@ -23,7 +23,7 @@
   --danger: #b42318;
   --success: #12733d;
   --ring: #c8106a;
-  --shadow: 0 1px 0 rgb(29 20 36 / 0.06), 0 12px 28px -18px rgb(29 20 36 / 0.45);
+  --ticket-drop: drop-shadow(0 10px 18px rgb(29 20 36 / 0.12));
 }
 
 .dark {
@@ -40,7 +40,7 @@
   --danger: #ff6b5e;
   --success: #4ade80;
   --ring: #ff5fa8;
-  --shadow: 0 0 0 1px rgb(255 255 255 / 0.03), 0 18px 40px -20px rgb(255 45 138 / 0.35);
+  --ticket-drop: drop-shadow(0 12px 22px rgb(255 45 138 / 0.14));
 }
 
 @theme inline {
@@ -59,7 +59,6 @@
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --shadow-ticket: var(--shadow);
 }
 
 @layer base {
@@ -92,6 +91,10 @@
   background-image: linear-gradient(100deg, var(--accent-from), var(--accent-to));
 }
 
+@utility ticket-drop {
+  filter: var(--ticket-drop);
+}
+
 @utility text-accent-gradient {
   background-image: linear-gradient(100deg, var(--accent-from), var(--accent-to));
   background-clip: text;
@@ -100,25 +103,20 @@
 
 /*
  * Ticket silhouette: two half-circle notches punched out where the stub
- * tears off. --notch-at sets how far down (or across) the notches sit.
+ * tears off. Small screens: stub is a 6rem strip at the bottom, notches on
+ * the left/right edges. From 40rem: stub is a 16rem column on the right,
+ * notches on the top/bottom edges. Pair with drop-shadow (not box-shadow)
+ * so the shadow follows the cut-outs.
  */
-@utility ticket-notched {
-  --notch: 11px;
+@utility ticket-shape {
   mask:
-    radial-gradient(circle var(--notch) at 0 var(--notch-at, 50%), #0000 98%, #000) left / 51% 100%
-      no-repeat,
-    radial-gradient(circle var(--notch) at 100% var(--notch-at, 50%), #0000 98%, #000) right / 51%
-      100% no-repeat;
-}
-
-@utility perforation {
-  background-image: linear-gradient(var(--line) 55%, transparent 0);
-  background-size: 2px 10px;
-  background-repeat: repeat-y;
-}
-
-@utility perforation-x {
-  background-image: linear-gradient(90deg, var(--line) 55%, transparent 0);
-  background-size: 10px 2px;
-  background-repeat: repeat-x;
+    radial-gradient(circle 0.75rem at 0 calc(100% - 6rem), #0000 98%, #000),
+    radial-gradient(circle 0.75rem at 100% calc(100% - 6rem), #0000 98%, #000);
+  mask-composite: intersect;
+  @media (width >= 40rem) {
+    mask:
+      radial-gradient(circle 0.75rem at calc(100% - 16rem) 0, #0000 98%, #000),
+      radial-gradient(circle 0.75rem at calc(100% - 16rem) 100%, #0000 98%, #000);
+    mask-composite: intersect;
+  }
 }

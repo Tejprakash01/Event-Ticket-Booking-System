@@ -42,13 +42,13 @@ export function SearchPanel({ onSearch }: SearchPanelProps) {
       aria-label="Event filters"
       noValidate
       onSubmit={submit}
-      className="grid gap-4 rounded-3xl border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-4 rounded-3xl border border-line bg-surface p-5 lg:grid-cols-6"
     >
       <TextField
         label="Search"
         type="search"
         placeholder="Artist, show or keyword"
-        className="sm:col-span-2 lg:col-span-3"
+        className="col-span-2 lg:col-span-3"
         {...bind('name')}
       />
       <TextField
@@ -83,7 +83,7 @@ export function SearchPanel({ onSearch }: SearchPanelProps) {
         inputMode="decimal"
         {...bind('maxPrice')}
       />
-      <div className="flex items-end gap-2 sm:col-span-2">
+      <div className="col-span-2 flex items-end gap-2">
         <Button type="submit" className="flex-1">
           Search
         </Button>
