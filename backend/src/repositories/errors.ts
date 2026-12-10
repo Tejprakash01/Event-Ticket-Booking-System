@@ -14,10 +14,21 @@ export class UniqueConstraintError extends Error {
 /** Prisma's error code for "Unique constraint failed". */
 const PRISMA_UNIQUE_VIOLATION = 'P2002';
 
-export function isPrismaUniqueViolation(
-  error: unknown,
-): error is Prisma.PrismaClientKnownRequestError {
+function isPrismaUniqueViolation(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError && error.code === PRISMA_UNIQUE_VIOLATION
   );
+}
+
+/**
+ * Runs a write and converts Prisma's unique-violation error into a
+ * UniqueConstraintError for the given fields. Other errors pass through.
+ */
+export async function guardUnique<T>(fields: string[], write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isPrismaUniqueViolation(error)) throw new UniqueConstraintError(fields);
+    throw error;
+  }
 }

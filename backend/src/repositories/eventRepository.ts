@@ -1,6 +1,6 @@
 import type { EventCategory, EventRecord } from '../domain/event';
 import type { PrismaClient } from '../generated/prisma/client';
-import { isPrismaUniqueViolation, UniqueConstraintError } from './errors';
+import { guardUnique } from './errors';
 
 export interface NewEvent {
   code: string;
@@ -21,12 +21,7 @@ export interface EventRepository {
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  async create(event: NewEvent): Promise<EventRecord> {
-    try {
-      return await this.db.event.create({ data: event });
-    } catch (error) {
-      if (isPrismaUniqueViolation(error)) throw new UniqueConstraintError(['code']);
-      throw error;
-    }
+  create(event: NewEvent): Promise<EventRecord> {
+    return guardUnique(['code'], () => this.db.event.create({ data: event }));
   }
 }

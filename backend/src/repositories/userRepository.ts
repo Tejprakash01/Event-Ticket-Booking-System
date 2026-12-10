@@ -1,6 +1,6 @@
 import type { PrismaClient } from '../generated/prisma/client';
 import type { Role, UserRecord } from '../domain/user';
-import { isPrismaUniqueViolation, UniqueConstraintError } from './errors';
+import { guardUnique } from './errors';
 
 export interface NewUser {
   name: string;
@@ -20,13 +20,8 @@ export interface UserRepository {
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  async create(user: NewUser): Promise<UserRecord> {
-    try {
-      return await this.db.user.create({ data: user });
-    } catch (error) {
-      if (isPrismaUniqueViolation(error)) throw new UniqueConstraintError(['email']);
-      throw error;
-    }
+  create(user: NewUser): Promise<UserRecord> {
+    return guardUnique(['email'], () => this.db.user.create({ data: user }));
   }
 
   findByEmail(email: string): Promise<UserRecord | null> {
