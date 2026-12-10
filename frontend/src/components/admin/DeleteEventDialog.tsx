@@ -36,7 +36,7 @@ export function DeleteEventDialog({ event, onClose, onDeleted }: DeleteEventDial
           The event <span className="font-mono text-ink">{event.code}</span> will be removed for
           good. Events with confirmed bookings can&apos;t be deleted.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+        <div className="flex flex-col gap-3 sm:flex-row-reverse [&_button]:h-12 sm:[&_button]:h-auto">
           <Button variant="danger" busy={busy} onClick={confirm} className="flex-1">
             Yes, delete event
           </Button>

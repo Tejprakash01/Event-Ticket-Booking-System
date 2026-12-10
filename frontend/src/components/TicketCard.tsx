@@ -31,20 +31,27 @@ export function TicketCard({ event, stub, stamp, children, muted = false }: Tick
         className="ticket-shape relative flex flex-col rounded-3xl bg-surface sm:flex-row"
       >
         {stamp && (
-          // Decorative: the same fact is in the stub's text, so screen readers skip it.
+          // Decorative watermark across the ticket body (the stub's text says the
+          // same, so screen readers skip it). Faint enough to sit over text at any width.
           <span
             aria-hidden="true"
-            data-stamp={stamp}
-            className="pointer-events-none absolute right-6 top-5 hidden sm:block rotate-[-8deg] rounded-md border-2 border-danger px-2 py-0.5 font-mono text-sm font-bold uppercase tracking-widest text-danger opacity-80 before:content-[attr(data-stamp)] sm:right-66"
-          />
+            className="pointer-events-none absolute inset-x-0 top-0 bottom-24 grid place-items-center sm:bottom-0 sm:right-(--stub-w)"
+          >
+            <span
+              data-stamp={stamp}
+              className="rotate-[-10deg] rounded-lg border-[3px] border-danger px-3 py-1 font-mono text-2xl font-bold uppercase tracking-[0.2em] text-danger opacity-25 before:content-[attr(data-stamp)] sm:text-3xl"
+            />
+          </span>
         )}
 
-        <div className="flex flex-1 gap-5 p-6">
-          <div className="flex w-16 shrink-0 flex-col items-center rounded-2xl bg-surface-2 py-2.5 text-center">
+        <div className="flex flex-1 gap-4 p-5 sm:gap-5 sm:p-6">
+          <div className="flex w-14 shrink-0 flex-col items-center self-start rounded-2xl bg-surface-2 py-2 text-center sm:w-16 sm:py-2.5">
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-accent">
               {when.month}
             </span>
-            <span className="font-display text-3xl font-extrabold leading-none">{when.day}</span>
+            <span className="font-display text-2xl font-extrabold leading-none sm:text-3xl">
+              {when.day}
+            </span>
             <span className="mt-1 text-xs text-muted">{when.weekday}</span>
           </div>
           <div className="min-w-0 flex-1">
@@ -56,7 +63,7 @@ export function TicketCard({ event, stub, stamp, children, muted = false }: Tick
             </div>
             <h3
               id={titleId}
-              className="mt-2 font-display text-2xl font-bold leading-tight text-balance"
+              className="mt-2 break-words font-display text-xl font-bold leading-tight sm:text-2xl text-balance"
             >
               {event.name}
             </h3>
@@ -71,7 +78,7 @@ export function TicketCard({ event, stub, stamp, children, muted = false }: Tick
 
         <Perforation />
 
-        <div className="flex h-24 flex-row items-center justify-between gap-4 px-6 sm:h-auto sm:w-64 sm:py-6 sm:flex-col sm:items-stretch sm:justify-center">
+        <div className="flex h-24 flex-row items-center justify-between gap-3 px-5 sm:h-auto sm:w-(--stub-w) sm:flex-col sm:items-stretch sm:justify-center sm:px-6 sm:py-6">
           {stub}
         </div>
       </article>
@@ -90,7 +97,7 @@ function Perforation() {
 }
 
 const bookButton =
-  'rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-surface-2 disabled:text-muted';
+  'h-11 shrink-0 whitespace-nowrap rounded-full bg-accent-gradient px-5 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-surface-2 disabled:text-muted';
 
 /** A bookable event on the dashboard: price, seats left and the Book button. */
 export function EventTicket({
@@ -110,7 +117,7 @@ export function EventTicket({
       stub={
         <>
           <div>
-            <p className="font-mono text-2xl font-bold">{formatPrice(event.price)}</p>
+            <p className="font-mono text-xl font-bold sm:text-2xl">{formatPrice(event.price)}</p>
             <p className={`text-sm ${lowStock ? 'font-semibold text-accent' : 'text-muted'}`}>
               {seatsLeft(event.seatsAvailable)}
             </p>

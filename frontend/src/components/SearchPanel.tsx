@@ -111,6 +111,14 @@ export function SearchPanel({ onSearch }: SearchPanelProps) {
           className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold transition hover:border-accent sm:hidden"
         >
           Filters
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            className={`size-4 transition ${open ? 'rotate-180' : ''}`}
+            fill="currentColor"
+          >
+            <path d="M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L5.2 8.26a.75.75 0 0 1 0-1.06z" />
+          </svg>
           {active > 0 && (
             <>
               <span

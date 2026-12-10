@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="grid size-9 shrink-0 place-items-center rounded-full opacity-70 transition hover:bg-bg/10 hover:opacity-100"
+              className="grid size-11 shrink-0 place-items-center rounded-full opacity-70 lg:size-9 transition hover:bg-bg/10 hover:opacity-100"
             >
               <svg
                 aria-hidden="true"

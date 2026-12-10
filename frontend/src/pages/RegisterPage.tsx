@@ -23,7 +23,9 @@ export function RegisterPage() {
 
   return (
     <>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight">Create your account</h1>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        Create your account
+      </h1>
       <p className="mt-2 text-muted">It takes a few seconds. Then the good seats are yours.</p>
 
       <form noValidate onSubmit={form.onSubmit} className="mt-8 flex flex-col gap-5">
@@ -37,14 +39,17 @@ export function RegisterPage() {
           hint={`Use ${MIN_PASSWORD} or more characters`}
           {...form.field('password')}
         />
-        <Button type="submit" busy={form.submitting} className="mt-2 py-3">
+        <Button type="submit" busy={form.submitting} className="mt-2 h-12">
           Create account
         </Button>
       </form>
 
       <p className="mt-8 text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-accent underline-offset-4 hover:underline">
+        <Link
+          to="/login"
+          className="inline-flex min-h-10 items-center font-semibold text-accent underline-offset-4 hover:underline"
+        >
           Log in
         </Link>
       </p>

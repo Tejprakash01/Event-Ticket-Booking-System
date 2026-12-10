@@ -52,7 +52,7 @@ export function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDialogProps)
           data-autofocus
           {...form.field('seats')}
         />
-        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+        <div className="flex flex-col gap-3 sm:flex-row-reverse [&_button]:h-12 sm:[&_button]:h-auto">
           <Button type="submit" busy={form.submitting} className="flex-1">
             Add seats
           </Button>

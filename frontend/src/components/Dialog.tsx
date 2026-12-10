@@ -68,8 +68,13 @@ export function Dialog({ title, onClose, children, description }: DialogProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-8"
+        className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-line bg-surface px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-8"
       >
+        {/* Grab handle: signals a bottom sheet on phones. */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line sm:hidden"
+        />
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id={titleId} className="font-display text-2xl font-extrabold leading-tight">
@@ -81,7 +86,7 @@ export function Dialog({ title, onClose, children, description }: DialogProps) {
             type="button"
             onClick={() => onCloseRef.current()}
             aria-label="Close"
-            className="-mr-2 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
+            className="-mr-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
           >
             <svg
               aria-hidden="true"
@@ -96,7 +101,7 @@ export function Dialog({ title, onClose, children, description }: DialogProps) {
             </svg>
           </button>
         </div>
-        <div className="mt-6">{children}</div>
+        <div className="mt-5 sm:mt-6">{children}</div>
       </div>
     </div>,
     document.body,

@@ -98,7 +98,7 @@ export function EventFormDialog({ event, onClose, onSaved }: EventFormDialogProp
             {...form.field('seatsAvailable')}
           />
         )}
-        <div className="mt-2 flex flex-col gap-3 sm:col-span-2 sm:flex-row-reverse">
+        <div className="sticky -bottom-[max(1.25rem,env(safe-area-inset-bottom))] -mx-5 mt-2 flex flex-row-reverse gap-3 border-t border-line bg-surface px-5 py-4 sm:static sm:col-span-2 sm:mx-0 sm:border-0 sm:p-0 [&_button]:h-12 sm:[&_button]:h-auto">
           <Button type="submit" busy={form.submitting} className="flex-1">
             {event ? 'Save changes' : 'Create event'}
           </Button>

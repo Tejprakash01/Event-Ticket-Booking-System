@@ -104,19 +104,23 @@
 /*
  * Ticket silhouette: two half-circle notches punched out where the stub
  * tears off. Small screens: stub is a 6rem strip at the bottom, notches on
- * the left/right edges. From 40rem: stub is a 16rem column on the right,
+ * the left/right edges. From 40rem: stub is a --stub-w column on the right,
  * notches on the top/bottom edges. Pair with drop-shadow (not box-shadow)
  * so the shadow follows the cut-outs.
  */
 @utility ticket-shape {
+  --stub-w: 16rem;
+  @media (width >= 96rem) {
+    --stub-w: 14rem; /* two tickets per row at 2xl */
+  }
   mask:
     radial-gradient(circle 0.75rem at 0 calc(100% - 6rem), #0000 98%, #000),
     radial-gradient(circle 0.75rem at 100% calc(100% - 6rem), #0000 98%, #000);
   mask-composite: intersect;
   @media (width >= 40rem) {
     mask:
-      radial-gradient(circle 0.75rem at calc(100% - 16rem) 0, #0000 98%, #000),
-      radial-gradient(circle 0.75rem at calc(100% - 16rem) 100%, #0000 98%, #000);
+      radial-gradient(circle 0.75rem at calc(100% - var(--stub-w)) 0, #0000 98%, #000),
+      radial-gradient(circle 0.75rem at calc(100% - var(--stub-w)) 100%, #0000 98%, #000);
     mask-composite: intersect;
   }
 }

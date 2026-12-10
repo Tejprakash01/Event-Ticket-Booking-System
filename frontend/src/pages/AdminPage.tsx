@@ -38,12 +38,19 @@ export function AdminPage() {
     <>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-sm uppercase tracking-[0.3em] text-accent">Box office</p>
-          <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent sm:text-sm">
+            Box office
+          </p>
+          <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
             Manage events
           </h1>
         </div>
-        <Button onClick={() => setAction({ kind: 'create' })}>+ New event</Button>
+        <Button
+          className="h-12 w-full sm:h-auto sm:w-auto"
+          onClick={() => setAction({ kind: 'create' })}
+        >
+          + New event
+        </Button>
       </header>
 
       {events.error && events.data === undefined ? (
@@ -88,6 +95,11 @@ export function AdminPage() {
   );
 }
 
+/**
+ * A table from lg up (1024px); below that each row is a card, two per row on tablets; below that each row becomes a card. Explicit ARIA
+ * roles keep it announced as a table even where CSS changes the display of
+ * table elements (some browsers drop the semantics otherwise).
+ */
 function EventTable({
   events,
   onAction,
@@ -95,50 +107,87 @@ function EventTable({
   events: EventItem[];
   onAction: (action: Action) => void;
 }) {
-  const cell = 'px-4 py-3 align-middle';
-  const rowButton = 'rounded-full px-3 py-1.5 text-sm font-semibold transition hover:bg-surface-2';
+  const cell = 'lg:px-4 lg:py-3 lg:align-middle';
+  // Phones: a small caption above each value, from the cell's data-label.
+  const labelled =
+    'max-lg:before:mb-0.5 max-lg:before:block max-lg:before:font-mono max-lg:before:text-[0.68rem] max-lg:before:uppercase max-lg:before:tracking-wider max-lg:before:text-muted max-lg:before:content-[attr(data-label)]';
+  const rowButton =
+    'h-11 whitespace-nowrap rounded-full border border-line px-2 text-sm font-semibold transition hover:bg-surface-2 lg:h-9 lg:border-transparent';
 
   return (
-    <div className="overflow-x-auto rounded-3xl border border-line bg-surface">
-      <table className="w-full min-w-[720px] text-left text-sm">
+    <div className="lg:overflow-x-auto lg:rounded-3xl lg:border lg:border-line lg:bg-surface">
+      <table role="table" className="w-full text-left text-sm max-lg:block lg:min-w-[720px]">
         <caption className="sr-only">Upcoming events</caption>
-        <thead className="border-b border-line font-mono text-xs uppercase tracking-wider text-muted">
-          <tr>
-            <th scope="col" className={cell}>
+        <thead
+          role="rowgroup"
+          className="border-b border-line font-mono text-xs uppercase tracking-wider text-muted max-lg:hidden"
+        >
+          <tr role="row">
+            <th role="columnheader" scope="col" className={cell}>
               Event
             </th>
-            <th scope="col" className={cell}>
+            <th role="columnheader" scope="col" className={cell}>
               Starts
             </th>
-            <th scope="col" className={cell}>
+            <th role="columnheader" scope="col" className={cell}>
               Category
             </th>
-            <th scope="col" className={`${cell} text-right`}>
+            <th role="columnheader" scope="col" className={`${cell} text-right`}>
               Price
             </th>
-            <th scope="col" className={`${cell} text-right`}>
+            <th role="columnheader" scope="col" className={`${cell} text-right`}>
               Seats
             </th>
-            <th scope="col" className={`${cell} text-right`}>
+            <th role="columnheader" scope="col" className={`${cell} text-right`}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody
+          role="rowgroup"
+          className="max-lg:grid max-lg:gap-3 md:grid-cols-2 lg:divide-y lg:divide-line"
+        >
           {events.map((event) => (
-            <tr key={event.id} className="transition hover:bg-surface-2/50">
-              <th scope="row" className={`${cell} font-normal`}>
-                <span className="block font-semibold text-ink">{event.name}</span>
+            <tr
+              role="row"
+              key={event.id}
+              className="transition max-lg:grid max-lg:grid-cols-3 max-lg:gap-x-3 max-lg:gap-y-3 max-lg:rounded-2xl max-lg:border max-lg:border-line max-lg:bg-surface max-lg:p-4 lg:hover:bg-surface-2/50"
+            >
+              <th role="rowheader" scope="row" className={`${cell} font-normal max-lg:col-span-3`}>
+                <span className="block text-base font-semibold text-ink lg:text-sm">
+                  {event.name}
+                </span>
                 <span className="block font-mono text-xs text-muted">{event.code}</span>
                 <span className="block text-xs text-muted">{event.venue}</span>
               </th>
-              <td className={`${cell} whitespace-nowrap`}>{formatDateTime(event.startsAt)}</td>
-              <td className={cell}>{categoryLabel(event.category)}</td>
-              <td className={`${cell} text-right font-mono`}>{formatPrice(event.price)}</td>
-              <td className={`${cell} text-right font-mono`}>
+              <td
+                role="cell"
+                data-label="Starts"
+                className={`${cell} ${labelled} max-lg:col-span-3 lg:whitespace-nowrap`}
+              >
+                {formatDateTime(event.startsAt)}
+              </td>
+              <td role="cell" data-label="Category" className={`${cell} ${labelled}`}>
+                {categoryLabel(event.category)}
+              </td>
+              <td
+                role="cell"
+                data-label="Price"
+                className={`${cell} ${labelled} font-mono lg:text-right`}
+              >
+                {formatPrice(event.price)}
+              </td>
+              <td
+                role="cell"
+                data-label="Seats"
+                className={`${cell} ${labelled} font-mono lg:text-right`}
+              >
                 {event.seatsAvailable.toLocaleString()}
               </td>
-              <td className={`${cell} whitespace-nowrap text-right`}>
+              <td
+                role="cell"
+                className={`${cell} max-lg:col-span-3 max-lg:grid max-lg:grid-cols-3 max-lg:gap-2 lg:whitespace-nowrap lg:text-right`}
+              >
                 <button
                   type="button"
                   className={rowButton}

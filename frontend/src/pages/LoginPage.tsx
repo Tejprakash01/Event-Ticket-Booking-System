@@ -16,7 +16,9 @@ export function LoginPage() {
 
   return (
     <>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight">Welcome back</h1>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        Welcome back
+      </h1>
       <p className="mt-2 text-muted">Log in to book tickets and manage your bookings.</p>
 
       <form noValidate onSubmit={form.onSubmit} className="mt-8 flex flex-col gap-5">
@@ -35,7 +37,7 @@ export function LoginPage() {
           autoComplete="current-password"
           {...form.field('password')}
         />
-        <Button type="submit" busy={form.submitting} className="mt-2 py-3">
+        <Button type="submit" busy={form.submitting} className="mt-2 h-12">
           Log in
         </Button>
       </form>
@@ -44,7 +46,7 @@ export function LoginPage() {
         New here?{' '}
         <Link
           to="/register"
-          className="font-semibold text-accent underline-offset-4 hover:underline"
+          className="inline-flex min-h-10 items-center font-semibold text-accent underline-offset-4 hover:underline"
         >
           Create an account
         </Link>

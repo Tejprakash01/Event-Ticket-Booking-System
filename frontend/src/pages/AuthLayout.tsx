@@ -34,12 +34,23 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <p className="relative font-mono text-xs text-[#8d8296]">ADMIT ONE · NO RE-ENTRY</p>
       </aside>
 
-      <main id="main" className="flex flex-col px-6 py-6 sm:px-12">
+      <main
+        id="main"
+        className="relative isolate flex flex-col overflow-hidden px-5 py-4 sm:px-12 sm:py-6"
+      >
+        {/* Phones and tablets get a hint of the poster's glow instead of the full panel. */}
+        <div
+          aria-hidden="true"
+          className="bg-accent-gradient absolute -right-24 -top-24 -z-10 size-72 rounded-full opacity-25 blur-3xl lg:hidden"
+        />
         <div className="flex items-center justify-between">
           <Logo className="lg:invisible" />
           <ThemeToggle />
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-10 pb-6 sm:justify-center sm:py-10">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-accent lg:hidden">
+            Admit one · Live events
+          </p>
           {children}
         </div>
       </main>

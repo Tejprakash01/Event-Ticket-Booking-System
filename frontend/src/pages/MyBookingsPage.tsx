@@ -30,9 +30,11 @@ export function MyBookingsPage() {
 
   return (
     <>
-      <header className="mb-8">
-        <p className="font-mono text-sm uppercase tracking-[0.3em] text-accent">Your wallet</p>
-        <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+      <header className="mb-6 sm:mb-8">
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent sm:text-sm">
+          Your wallet
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
           My bookings
         </h1>
       </header>
@@ -107,7 +109,7 @@ function BookingSection({
       {bookings.length === 0 ? (
         <p className="text-muted">{children}</p>
       ) : (
-        <ul className="grid gap-5">
+        <ul className="grid gap-4 sm:gap-5 2xl:grid-cols-2">
           {bookings.map((booking) => (
             <li key={booking.id}>
               <BookingTicket booking={booking} onCancel={onCancel} />
@@ -137,14 +139,22 @@ function BookingTicket({
       stub={
         <>
           <div>
-            <p className="font-mono text-2xl font-bold">{formatPrice(booking.totalPrice)}</p>
+            <p className="font-mono text-xl font-bold sm:text-2xl">
+              {formatPrice(booking.totalPrice)}
+            </p>
             <p className="text-sm text-muted">
-              {plural(booking.tickets)} · {formatPrice(booking.unitPrice)} each
+              {plural(booking.tickets)} × {formatPrice(booking.unitPrice)}
             </p>
           </div>
           {cancellable ? (
-            <Button variant="danger" onClick={() => onCancel(booking)}>
-              Cancel booking
+            // Short visible label on phones; the accessible name is always "Cancel booking".
+            <Button
+              variant="danger"
+              aria-label="Cancel booking"
+              className="h-11 shrink-0"
+              onClick={() => onCancel(booking)}
+            >
+              Cancel <span className="max-sm:hidden">booking</span>
             </Button>
           ) : (
             <p className="text-sm text-muted">
@@ -202,7 +212,7 @@ function CancelDialog({
           <strong className="text-ink">{booking.event.name}</strong>. The seats go back on sale and
           this can&apos;t be undone.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+        <div className="flex flex-col gap-3 sm:flex-row-reverse [&_button]:h-12 sm:[&_button]:h-auto">
           <Button variant="danger" busy={busy} onClick={confirm} className="flex-1">
             Yes, cancel booking
           </Button>

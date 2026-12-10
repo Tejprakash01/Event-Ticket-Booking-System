@@ -164,8 +164,8 @@ export function Loading({ label }: { label: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-3xl border border-dashed border-line px-6 py-16 text-center">
-      <p className="font-display text-2xl font-bold text-ink">{title}</p>
+    <div className="rounded-3xl border border-dashed border-line px-5 py-12 text-center sm:px-6 sm:py-16">
+      <p className="font-display text-xl font-bold text-balance text-ink sm:text-2xl">{title}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>
   );
@@ -174,7 +174,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 /** Error panel with a retry button, for failed page loads. */
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-12 text-center">
+    <div className="flex flex-col items-center gap-4 py-10 text-center sm:py-12">
       <Alert>{message}</Alert>
       <Button variant="secondary" onClick={onRetry}>
         Try again

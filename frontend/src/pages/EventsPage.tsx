@@ -27,9 +27,11 @@ export function EventsPage() {
 
   return (
     <>
-      <header className="mb-8">
-        <p className="font-mono text-sm uppercase tracking-[0.3em] text-accent">Live & upcoming</p>
-        <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+      <header className="mb-6 sm:mb-8">
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent sm:text-sm">
+          Live & upcoming
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
           Upcoming <span className="text-accent-gradient">events</span>
         </h1>
       </header>
@@ -79,7 +81,7 @@ function EventList({ events, filtered, onBook }: EventListProps) {
       <p className="mb-4 text-sm text-muted">
         {events.length} {events.length === 1 ? 'event' : 'events'}
       </p>
-      <ul className="grid gap-5">
+      <ul className="grid gap-4 sm:gap-5 2xl:grid-cols-2">
         {events.map((event) => (
           <li key={event.id}>
             <EventTicket event={event} onBook={onBook} />
