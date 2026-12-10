@@ -6,6 +6,7 @@ import { BookingController } from './controllers/bookingController';
 import { EventController } from './controllers/eventController';
 import { prisma } from './db/prisma';
 import { authenticate } from './middleware/authenticate';
+import { corsFor } from './middleware/cors';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRateLimiter } from './middleware/rateLimit';
 import { PrismaBookingRepository } from './repositories/bookingRepository';
@@ -44,6 +45,8 @@ export function createApp(config: AppConfig = loadConfig()): Express {
     // req.ip (and so rate limiting) sees the real client address.
     app.set('trust proxy', 1);
   }
+  // First, so preflight requests are answered before auth or rate limiting.
+  app.use(corsFor(config.corsOrigins));
   // helmet sets security headers (CSP, nosniff, frame options...) and removes X-Powered-By.
   app.use(helmet());
   // No legitimate request body comes close to 10 kB; refuse anything larger early.
