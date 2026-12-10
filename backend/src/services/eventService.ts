@@ -1,3 +1,4 @@
+import { systemClock, type Clock } from '../domain/clock';
 import { toEventResponse, type EventResponse } from '../domain/event';
 import { toCents } from '../domain/money';
 import { ConflictError, NotFoundError } from '../errors/AppError';
@@ -9,13 +10,10 @@ import type {
   UpdateEventInput,
 } from '../validation/eventSchemas';
 
-/** Source of the current time; injectable so time-based rules are testable. */
-export type Clock = () => Date;
-
 export class EventService {
   constructor(
     private readonly events: EventRepository,
-    private readonly now: Clock = () => new Date(),
+    private readonly now: Clock = systemClock,
   ) {}
 
   /** Upcoming events are simply a search with no filters. */

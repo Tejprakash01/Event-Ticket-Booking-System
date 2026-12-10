@@ -1,14 +1,12 @@
+import { systemClock, type Clock } from '../domain/clock';
 import { toBookingResponse, type BookingResponse } from '../domain/booking';
 import { ConflictError, NotFoundError } from '../errors/AppError';
 import type { BookingRepository } from '../repositories/bookingRepository';
 
-/** Source of the current time; injectable so time-based rules are testable. */
-export type Clock = () => Date;
-
 export class BookingService {
   constructor(
     private readonly bookings: BookingRepository,
-    private readonly now: Clock = () => new Date(),
+    private readonly now: Clock = systemClock,
   ) {}
 
   /** Books `tickets` seats for the user, if the event has not started and has enough left. */
