@@ -22,3 +22,6 @@ test-results/
 
 # Assessment brief (kept locally, not part of the submission)
 *.pdf
+
+# Prisma client is generated on install (backend postinstall)
+backend/src/generated/
