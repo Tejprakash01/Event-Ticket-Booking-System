@@ -169,4 +169,27 @@ describe('searching and filtering', () => {
     expect(screen.getByText(/end date can't be before the start date/i)).toBeInTheDocument();
     await waitFor(() => expect(api.callsTo('GET', '/api/events/search')).toHaveLength(0));
   });
+
+  it('tucks the extra filters behind a Filters button that counts active ones', async () => {
+    setup();
+    renderApp('/');
+    await screen.findByRole('article', { name: 'Neon Nights Live' });
+    const toggle = screen.getByRole('button', { name: /^filters/i });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const panel = document.getElementById(toggle.getAttribute('aria-controls')!);
+    expect(panel).toContainElement(screen.getByLabelText(/venue/i));
+    expect(panel).not.toContainElement(screen.getByLabelText(/^search/i));
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.type(screen.getByLabelText(/venue/i), 'Arena');
+    await userEvent.selectOptions(screen.getByLabelText(/category/i), 'SPORTS');
+    await userEvent.click(screen.getByRole('button', { name: /^search$/i }));
+
+    expect(
+      await screen.findByRole('button', { name: /filters \(2 active\)/i }),
+    ).toBeInTheDocument();
+  });
 });
