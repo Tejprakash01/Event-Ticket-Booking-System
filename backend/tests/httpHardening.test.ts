@@ -17,4 +17,15 @@ describe('HTTP hardening', () => {
     expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(response.headers['content-security-policy']).toContain("default-src 'self'");
   });
+
+  it('rejects request bodies over 10 kB with 413 in the standard error format', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'x'.repeat(11 * 1024), email: 'big@example.com', password: 'long-enough' });
+
+    expect(response.status).toBe(413);
+    expect(response.body).toEqual({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
+    });
+  });
 });
