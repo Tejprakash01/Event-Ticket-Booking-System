@@ -1,5 +1,5 @@
 import { systemClock, type Clock } from '../domain/clock';
-import { toEventResponse, type EventResponse } from '../domain/event';
+import { MAX_SEATS, toEventResponse, type EventResponse } from '../domain/event';
 import { toCents } from '../domain/money';
 import { ConflictError, NotFoundError } from '../errors/AppError';
 import { UniqueConstraintError } from '../repositories/errors';
@@ -56,6 +56,23 @@ export class EventService {
     );
     if (!event) throw eventNotFound();
     return toEventResponse(event);
+  }
+
+  async addSeats(id: string, seats: number): Promise<EventResponse> {
+    const outcome = await this.events.addSeats(id, seats);
+
+    switch (outcome.result) {
+      case 'SEATS_ADDED':
+        return toEventResponse(outcome.event);
+      case 'EVENT_NOT_FOUND':
+        throw eventNotFound();
+      case 'SEAT_LIMIT_EXCEEDED':
+        throw new ConflictError(
+          'SEAT_LIMIT_EXCEEDED',
+          `An event can have at most ${MAX_SEATS} seats available; ` +
+            `${MAX_SEATS - outcome.seatsAvailable} more can be added`,
+        );
+    }
   }
 
   async delete(id: string): Promise<void> {

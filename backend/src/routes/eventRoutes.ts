@@ -12,6 +12,7 @@ export function eventRoutes(controller: EventController, authenticate: RequestHa
   router.post('/', requireRole('ADMIN'), controller.create);
   router.put('/:id', requireRole('ADMIN'), controller.update);
   router.delete('/:id', requireRole('ADMIN'), controller.remove);
+  router.post('/:id/add-seats', requireRole('ADMIN'), controller.addSeats);
 
   return router;
 }

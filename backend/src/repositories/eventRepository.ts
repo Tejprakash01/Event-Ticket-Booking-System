@@ -1,4 +1,4 @@
-import type { EventCategory, EventRecord } from '../domain/event';
+import { MAX_SEATS, type EventCategory, type EventRecord } from '../domain/event';
 import type { PrismaClient } from '../generated/prisma/client';
 import { guardUnique, nullIfMissing } from './errors';
 
@@ -26,6 +26,12 @@ export interface EventSearchCriteria {
   maxPriceCents?: number;
 }
 
+/** What happened when trying to add seats; the service decides how to report failures. */
+export type AddSeatsOutcome =
+  | { result: 'SEATS_ADDED'; event: EventRecord }
+  | { result: 'EVENT_NOT_FOUND' }
+  | { result: 'SEAT_LIMIT_EXCEEDED'; seatsAvailable: number };
+
 /** Persistence boundary for events; services depend on this, not on Prisma. */
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
@@ -35,6 +41,8 @@ export interface EventRepository {
    * @throws UniqueConstraintError when the new code is already in use.
    */
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
+  /** Atomically adds seats, as long as the total stays within MAX_SEATS. */
+  addSeats(id: string, seats: number): Promise<AddSeatsOutcome>;
   /** @returns false if no event has this id. */
   delete(id: string): Promise<boolean>;
   /** Events matching all given criteria, soonest first. Text matches ignore case. */
@@ -75,5 +83,24 @@ export class PrismaEventRepository implements EventRepository {
   async delete(id: string): Promise<boolean> {
     const deleted = await nullIfMissing(() => this.db.event.delete({ where: { id } }));
     return deleted !== null;
+  }
+
+  /**
+   * A relative increment (`seats = seats + n`) rather than read-modify-write,
+   * so it composes safely with concurrent bookings that decrement the same row.
+   */
+  addSeats(id: string, seats: number): Promise<AddSeatsOutcome> {
+    return this.db.$transaction(async (tx): Promise<AddSeatsOutcome> => {
+      const { count } = await tx.event.updateMany({
+        where: { id, seatsAvailable: { lte: MAX_SEATS - seats } },
+        data: { seatsAvailable: { increment: seats } },
+      });
+      const event = await tx.event.findUnique({ where: { id } });
+
+      if (!event) return { result: 'EVENT_NOT_FOUND' };
+      if (count === 0)
+        return { result: 'SEAT_LIMIT_EXCEEDED', seatsAvailable: event.seatsAvailable };
+      return { result: 'SEATS_ADDED', event };
+    });
   }
 }

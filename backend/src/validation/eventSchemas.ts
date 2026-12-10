@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES, MAX_SEATS } from '../domain/event';
+import { positiveSeatCount } from './seatCount';
 
 /** Upper bound keeps cent values well inside Postgres' 32-bit integer columns. */
 const MAX_PRICE = 1_000_000;
@@ -84,6 +85,8 @@ export const updateEventSchema = z
   );
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({ seats: positiveSeatCount('Seats') });
 
 /** Query strings arrive as text; treat `?name=` the same as no filter. */
 const blankToUndefined = (value: unknown) =>
