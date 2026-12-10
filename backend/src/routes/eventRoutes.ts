@@ -11,6 +11,7 @@ export function eventRoutes(controller: EventController, authenticate: RequestHa
   router.get('/search', controller.search);
   router.post('/', requireRole('ADMIN'), controller.create);
   router.put('/:id', requireRole('ADMIN'), controller.update);
+  router.delete('/:id', requireRole('ADMIN'), controller.remove);
 
   return router;
 }

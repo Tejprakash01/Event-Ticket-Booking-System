@@ -33,4 +33,9 @@ export class EventController {
     const event = await this.events.update(req.params.id, changes);
     res.json({ event });
   };
+
+  remove = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+    await this.events.delete(req.params.id);
+    res.status(204).end();
+  };
 }

@@ -35,6 +35,8 @@ export interface EventRepository {
    * @throws UniqueConstraintError when the new code is already in use.
    */
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
+  /** @returns false if no event has this id. */
+  delete(id: string): Promise<boolean>;
   /** Events matching all given criteria, soonest first. Text matches ignore case. */
   search(criteria: EventSearchCriteria): Promise<EventRecord[]>;
 }
@@ -68,5 +70,10 @@ export class PrismaEventRepository implements EventRepository {
     return nullIfMissing(() =>
       guardUnique(['code'], () => this.db.event.update({ where: { id }, data: changes })),
     );
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const deleted = await nullIfMissing(() => this.db.event.delete({ where: { id } }));
+    return deleted !== null;
   }
 }

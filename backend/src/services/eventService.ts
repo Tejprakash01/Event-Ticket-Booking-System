@@ -60,6 +60,11 @@ export class EventService {
     return toEventResponse(event);
   }
 
+  async delete(id: string): Promise<void> {
+    const deleted = await this.events.delete(id);
+    if (!deleted) throw eventNotFound();
+  }
+
   /** Runs a write that may set an event code, turning a clash into a clear 409. */
   private async rejectingDuplicateCode<T>(
     code: string | undefined,
