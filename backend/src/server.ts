@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import { createApp } from './app';
+import { loadConfig } from './config/env';
 
-const port = Number(process.env.PORT ?? 4000);
+const config = loadConfig();
 
-createApp().listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
+createApp(config).listen(config.port, () => {
+  console.log(`API listening on http://localhost:${config.port}`);
 });
