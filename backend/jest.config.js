@@ -9,6 +9,6 @@ module.exports = {
   setupFiles: ['<rootDir>/tests/setup/loadEnv.ts'],
   // Apply migrations to the test database once per run.
   globalSetup: '<rootDir>/tests/setup/globalSetup.ts',
-  collectCoverageFrom: ['src/**/*.ts', '!src/server.ts', '!src/generated/**'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/server.ts', '!src/scripts/**', '!src/generated/**'],
   coverageReporters: ['text', 'text-summary', 'html', 'json-summary'],
 };
