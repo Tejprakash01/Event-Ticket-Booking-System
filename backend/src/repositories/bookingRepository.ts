@@ -16,10 +16,27 @@ export type BookingOutcome =
   | { result: 'EVENT_ALREADY_STARTED' }
   | { result: 'NOT_ENOUGH_SEATS'; seatsAvailable: number };
 
+export interface CancellationRequest {
+  bookingId: string;
+  userId: string;
+  /** Bookings for events starting at or before this moment can no longer be cancelled. */
+  now: Date;
+}
+
+/** What happened when trying to cancel; the service decides how to report failures. */
+export type CancellationOutcome =
+  | { result: 'CANCELLED'; booking: BookingRecord }
+  | { result: 'BOOKING_NOT_FOUND' }
+  | { result: 'NOT_OWNER' }
+  | { result: 'ALREADY_CANCELLED' }
+  | { result: 'EVENT_ALREADY_STARTED' };
+
 /** Persistence boundary for bookings; services depend on this, not on Prisma. */
 export interface BookingRepository {
   /** Takes seats from the event and records the booking, if enough seats are left. */
   book(request: BookingRequest): Promise<BookingOutcome>;
+  /** Cancels the user's confirmed booking and returns its tickets to the event. */
+  cancel(request: CancellationRequest): Promise<CancellationOutcome>;
   /** All of a user's bookings with their events, newest first. */
   listForUser(userId: string): Promise<BookingRecord[]>;
 }
@@ -73,6 +90,52 @@ export class PrismaBookingRepository implements BookingRepository {
       where: { userId },
       include: { event: true },
       orderBy: [{ bookedAt: 'desc' }, { id: 'asc' }],
+    });
+  }
+
+  /**
+   * Same pattern as booking: one conditional UPDATE flips CONFIRMED to
+   * CANCELLED only if every rule holds (right owner, still confirmed, event
+   * not started). Two simultaneous cancels serialise on the booking row and
+   * the second matches nothing, so seats are returned exactly once.
+   */
+  cancel({ bookingId, userId, now }: CancellationRequest): Promise<CancellationOutcome> {
+    return this.db.$transaction(async (tx): Promise<CancellationOutcome> => {
+      const { count } = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          userId,
+          status: 'CONFIRMED',
+          event: { is: { startsAt: { gt: now } } },
+        },
+        data: { status: 'CANCELLED', cancelledAt: now },
+      });
+
+      if (count === 0) {
+        const booking = await tx.booking.findUnique({
+          where: { id: bookingId },
+          select: { userId: true, status: true },
+        });
+        // Ownership is checked first so other users learn nothing about the booking's state.
+        if (!booking) return { result: 'BOOKING_NOT_FOUND' };
+        if (booking.userId !== userId) return { result: 'NOT_OWNER' };
+        if (booking.status === 'CANCELLED') return { result: 'ALREADY_CANCELLED' };
+        return { result: 'EVENT_ALREADY_STARTED' };
+      }
+
+      const { eventId, tickets } = await tx.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+        select: { eventId: true, tickets: true },
+      });
+      await tx.event.update({
+        where: { id: eventId },
+        data: { seatsAvailable: { increment: tickets } },
+      });
+      const booking = await tx.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+        include: { event: true },
+      });
+      return { result: 'CANCELLED', booking };
     });
   }
 }

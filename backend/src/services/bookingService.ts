@@ -1,6 +1,6 @@
 import { systemClock, type Clock } from '../domain/clock';
 import { toBookingResponse, type BookingResponse } from '../domain/booking';
-import { ConflictError, NotFoundError } from '../errors/AppError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import type { BookingRepository } from '../repositories/bookingRepository';
 
 export class BookingService {
@@ -30,6 +30,33 @@ export class BookingService {
         );
       case 'NOT_ENOUGH_SEATS':
         throw new ConflictError('NOT_ENOUGH_SEATS', notEnoughSeatsMessage(outcome.seatsAvailable));
+    }
+  }
+
+  /** Cancels a booking: only its owner may, only once, and only before the event starts. */
+  async cancel(userId: string, bookingId: string): Promise<BookingResponse> {
+    const outcome = await this.bookings.cancel({ bookingId, userId, now: this.now() });
+
+    switch (outcome.result) {
+      case 'CANCELLED':
+        return toBookingResponse(outcome.booking);
+      case 'BOOKING_NOT_FOUND':
+        throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+      case 'NOT_OWNER':
+        throw new ForbiddenError(
+          'Only the person who made this booking can cancel it',
+          'NOT_BOOKING_OWNER',
+        );
+      case 'ALREADY_CANCELLED':
+        throw new ConflictError(
+          'BOOKING_ALREADY_CANCELLED',
+          'This booking has already been cancelled',
+        );
+      case 'EVENT_ALREADY_STARTED':
+        throw new ConflictError(
+          'EVENT_ALREADY_STARTED',
+          'Bookings cannot be cancelled once the event has started',
+        );
     }
   }
 }

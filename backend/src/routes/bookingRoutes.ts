@@ -7,6 +7,7 @@ export function bookingRoutes(controller: BookingController, authenticate: Reque
 
   router.post('/events/:id/book', authenticate, controller.book);
   router.get('/bookings/me', authenticate, controller.mine);
+  router.post('/bookings/:id/cancel', authenticate, controller.cancel);
 
   return router;
 }
