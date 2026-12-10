@@ -19,4 +19,9 @@ export class BookingController {
     const booking = await this.bookings.book(currentUserId(req), req.params.id, tickets);
     res.status(201).json({ booking });
   };
+
+  mine = async (req: Request, res: Response): Promise<void> => {
+    const bookings = await this.bookings.listForUser(currentUserId(req));
+    res.json({ bookings });
+  };
 }

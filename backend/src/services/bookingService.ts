@@ -9,6 +9,11 @@ export class BookingService {
     private readonly now: Clock = systemClock,
   ) {}
 
+  async listForUser(userId: string): Promise<BookingResponse[]> {
+    const bookings = await this.bookings.listForUser(userId);
+    return bookings.map(toBookingResponse);
+  }
+
   /** Books `tickets` seats for the user, if the event has not started and has enough left. */
   async book(userId: string, eventId: string, tickets: number): Promise<BookingResponse> {
     const outcome = await this.bookings.book({ userId, eventId, tickets, now: this.now() });

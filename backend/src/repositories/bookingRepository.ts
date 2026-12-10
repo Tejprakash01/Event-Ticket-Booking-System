@@ -20,6 +20,8 @@ export type BookingOutcome =
 export interface BookingRepository {
   /** Takes seats from the event and records the booking, if enough seats are left. */
   book(request: BookingRequest): Promise<BookingOutcome>;
+  /** All of a user's bookings with their events, newest first. */
+  listForUser(userId: string): Promise<BookingRecord[]>;
 }
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -63,6 +65,14 @@ export class PrismaBookingRepository implements BookingRepository {
         include: { event: true },
       });
       return { result: 'BOOKED', booking };
+    });
+  }
+
+  listForUser(userId: string): Promise<BookingRecord[]> {
+    return this.db.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: [{ bookedAt: 'desc' }, { id: 'asc' }],
     });
   }
 }
