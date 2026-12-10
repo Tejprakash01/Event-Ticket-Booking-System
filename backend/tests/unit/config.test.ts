@@ -18,6 +18,7 @@ describe('loadConfig', () => {
       jwtExpiresIn: '1d',
       bcryptRounds: 10,
       authRateLimitMax: 20,
+      corsOrigins: [],
     });
   });
 
@@ -44,5 +45,43 @@ describe('loadConfig', () => {
 
   it('rejects a JWT secret too short to be safe', () => {
     expect(() => loadConfig({ ...validEnv, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
+  });
+
+  describe('CORS_ORIGINS', () => {
+    it('parses a comma-separated list, trimming spaces and trailing slashes', () => {
+      const config = loadConfig({
+        ...validEnv,
+        CORS_ORIGINS:
+          ' https://encore.vercel.app/ , http://localhost:5173,https://encore-*.vercel.app',
+      });
+
+      expect(config.corsOrigins).toEqual([
+        'https://encore.vercel.app',
+        'http://localhost:5173',
+        'https://encore-*.vercel.app',
+      ]);
+    });
+
+    it.each([
+      ['a bare host', 'encore.vercel.app'],
+      ['a path', 'https://encore.vercel.app/app'],
+      ['a catch-all', '*'],
+      ['a wildcard outside the host', 'https://encore.vercel.app:*'],
+    ])('rejects %s', (_label, value) => {
+      expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: value })).toThrow(/CORS_ORIGINS/);
+    });
+
+    it('is required in production, where the frontend is on another origin', () => {
+      expect(() => loadConfig({ ...validEnv, NODE_ENV: 'production' })).toThrow(
+        /CORS_ORIGINS is required in production/,
+      );
+      expect(
+        loadConfig({
+          ...validEnv,
+          NODE_ENV: 'production',
+          CORS_ORIGINS: 'https://encore.vercel.app',
+        }).corsOrigins,
+      ).toEqual(['https://encore.vercel.app']);
+    });
   });
 });
