@@ -9,6 +9,11 @@ const API_URL = process.env.VITE_API_PROXY ?? 'http://localhost:4000';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Never inline fonts as data: URIs; the production CSP only allows
+    // font-src 'self'. Other small assets keep Vite's default behaviour.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   server: {
     port: 5173,
     proxy: { '/api': { target: API_URL, changeOrigin: true } },
