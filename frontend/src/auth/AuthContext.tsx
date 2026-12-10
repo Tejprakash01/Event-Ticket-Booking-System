@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router';
 import { createApiClient, type ApiClient } from '../lib/api';
+import { apiBaseUrl } from '../lib/config';
 import type { Session, User } from '../lib/types';
 import { clearSession, loadSession, saveSession, storedToken } from './session';
 
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const events = new EventTarget();
     const api = createApiClient({
       getToken: storedToken,
+      baseUrl: apiBaseUrl(),
       onSessionExpired: () => events.dispatchEvent(new Event('expired')),
     });
     return { api, events };

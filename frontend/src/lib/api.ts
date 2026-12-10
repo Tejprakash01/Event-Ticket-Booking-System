@@ -25,6 +25,8 @@ export interface ApiClientOptions {
   /** Called when the server rejects the stored token (expired or invalid). */
   onSessionExpired?: () => void;
   fetch?: typeof globalThis.fetch;
+  /** API origin to prefix paths with, e.g. https://api.example.com; '' for same-origin. */
+  baseUrl?: string;
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
@@ -32,7 +34,13 @@ export type ApiClient = ReturnType<typeof createApiClient>;
 // The only 401s that mean "your stored session is no longer valid".
 const SESSION_ENDED_CODES = new Set(['TOKEN_EXPIRED', 'INVALID_TOKEN']);
 
-export function createApiClient({ getToken, onSessionExpired, fetch }: ApiClientOptions) {
+export function createApiClient({
+  getToken,
+  onSessionExpired,
+  fetch,
+  baseUrl = '',
+}: ApiClientOptions) {
+  const origin = baseUrl.replace(/\/+$/, '');
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const headers = new Headers({ Accept: 'application/json' });
     if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -42,7 +50,7 @@ export function createApiClient({ getToken, onSessionExpired, fetch }: ApiClient
     let response: Response;
     try {
       // Resolved per call so tests (and the browser) can swap fetch at any time.
-      response = await (fetch ?? globalThis.fetch)(path, {
+      response = await (fetch ?? globalThis.fetch)(`${origin}${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),

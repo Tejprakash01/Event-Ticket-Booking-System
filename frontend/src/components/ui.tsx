@@ -1,5 +1,7 @@
 import {
+  useEffect,
   useId,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -152,12 +154,34 @@ export function Spinner({ className = 'size-6' }: { className?: string }) {
   );
 }
 
-/** Centered loading indicator with an accessible label. */
+const SLOW_AFTER_MS = 5_000;
+
+/**
+ * Centered loading indicator with an accessible label. After a few seconds
+ * it explains the wait: the free API host sleeps when idle and the first
+ * request can take up to a minute.
+ */
 export function Loading({ label }: { label: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-16 text-muted">
-      <Spinner />
-      <span>{label}</span>
+    <div
+      role="status"
+      className="flex flex-col items-center gap-2 px-4 py-16 text-center text-muted"
+    >
+      <div className="flex items-center gap-3">
+        <Spinner />
+        <span>{label}</span>
+      </div>
+      {slow && (
+        <p className="max-w-xs text-sm">
+          The server is waking up after a quiet spell. This can take up to a minute.
+        </p>
+      )}
     </div>
   );
 }
