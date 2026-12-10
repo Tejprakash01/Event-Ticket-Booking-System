@@ -4,13 +4,14 @@ import { EVENT_CATEGORIES } from '../domain/event';
 /** Upper bounds keep values well inside Postgres' 32-bit integer columns. */
 const MAX_PRICE = 1_000_000;
 const MAX_SEATS = 1_000_000;
+const MAX_TEXT_LENGTH = 120;
 
-const requiredText = (label: string, max: number) =>
+const requiredText = (label: string) =>
   z
     .string({ error: `${label} is required` })
     .trim()
     .min(1, `${label} is required`)
-    .max(max, `${label} must be at most ${max} characters`);
+    .max(MAX_TEXT_LENGTH, `${label} must be at most ${MAX_TEXT_LENGTH} characters`);
 
 const eventCode = z
   .string({ error: 'Event code is required' })
@@ -56,14 +57,15 @@ const seats = z
 /** Fields an admin may set when creating or editing an event. */
 const eventDetails = {
   code: eventCode,
-  name: requiredText('Name', 120),
-  venue: requiredText('Venue', 120),
+  name: requiredText('Name'),
+  venue: requiredText('Venue'),
   category,
   startsAt,
   price,
 };
 
 export const createEventSchema = z.object({ ...eventDetails, seatsAvailable: seats });
+export type CreateEventInput = z.infer<typeof createEventSchema>;
 
 /**
  * Partial update of event details. Seat counts are deliberately excluded:
@@ -84,8 +86,6 @@ export const updateEventSchema = z
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
-export type CreateEventInput = z.infer<typeof createEventSchema>;
-
 /** Query strings arrive as text; treat `?name=` the same as no filter. */
 const blankToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -98,8 +98,8 @@ const priceFilter = (label: string) =>
 
 export const searchEventsSchema = z
   .object({
-    name: optionalFilter(z.string().trim().max(120)),
-    venue: optionalFilter(z.string().trim().max(120)),
+    name: optionalFilter(z.string().trim().max(MAX_TEXT_LENGTH)),
+    venue: optionalFilter(z.string().trim().max(MAX_TEXT_LENGTH)),
     category: optionalFilter(category),
     from: optionalFilter(isoDateTime('"from"')),
     to: optionalFilter(isoDateTime('"to"')),
