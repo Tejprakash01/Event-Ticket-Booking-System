@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import { loadConfig, type AppConfig } from './config/env';
 import { AuthController } from './controllers/authController';
 import { BookingController } from './controllers/bookingController';
@@ -37,6 +38,8 @@ export function createApp(config: AppConfig = loadConfig()): Express {
   const requireAuth = authenticate(tokens);
 
   const app = express();
+  // helmet sets security headers (CSP, nosniff, frame options...) and removes X-Powered-By.
+  app.use(helmet());
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
