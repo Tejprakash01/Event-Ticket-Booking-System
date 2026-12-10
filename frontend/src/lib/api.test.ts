@@ -126,4 +126,17 @@ describe('api client', () => {
     });
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
+
+  it('prefixes paths with the API base URL when one is configured', async () => {
+    const fetch = fetchReturning(jsonResponse(200, { events: [] }));
+    const api = createApiClient({
+      getToken: () => null,
+      fetch,
+      baseUrl: 'https://encore-api.onrender.com/',
+    });
+
+    await api.get('/api/events');
+
+    expect(fetch.mock.calls[0][0]).toBe('https://encore-api.onrender.com/api/events');
+  });
 });
