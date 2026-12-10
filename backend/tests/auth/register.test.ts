@@ -99,4 +99,42 @@ describe('POST /api/auth/register', () => {
 
     expect(response.body.user.email).toBe('grace.hopper@example.com');
   });
+
+  describe('input validation', () => {
+    it.each([
+      ['name is missing', { name: undefined }, 'name'],
+      ['name is only whitespace', { name: '   ' }, 'name'],
+      ['email is missing', { email: undefined }, 'email'],
+      ['email is malformed', { email: 'not-an-email' }, 'email'],
+      ['email is not a string', { email: 12345 }, 'email'],
+      ['password is shorter than 8 characters', { password: 'short' }, 'password'],
+      // bcrypt silently ignores bytes beyond 72, so longer passwords are refused.
+      ['password is longer than 72 characters', { password: 'x'.repeat(73) }, 'password'],
+    ])('rejects the request when %s', async (_case, override, field) => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({ ...validRegistration, ...override });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+      expect(response.body.error.details).toEqual(
+        expect.arrayContaining([{ field, message: expect.any(String) }]),
+      );
+      expect(await prisma.user.count()).toBe(0);
+    });
+
+    it('rejects a request with no body', async () => {
+      const response = await request(app).post('/api/auth/register');
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('reports every invalid field at once', async () => {
+      const response = await request(app).post('/api/auth/register').send({});
+
+      const fields = response.body.error.details.map((detail: { field: string }) => detail.field);
+      expect(fields).toEqual(expect.arrayContaining(['name', 'email', 'password']));
+    });
+  });
 });
