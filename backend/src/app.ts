@@ -1,15 +1,19 @@
 import express, { type Express } from 'express';
 import { loadConfig, type AppConfig } from './config/env';
 import { AuthController } from './controllers/authController';
+import { BookingController } from './controllers/bookingController';
 import { EventController } from './controllers/eventController';
 import { prisma } from './db/prisma';
 import { authenticate } from './middleware/authenticate';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { PrismaBookingRepository } from './repositories/bookingRepository';
 import { PrismaEventRepository } from './repositories/eventRepository';
 import { PrismaUserRepository } from './repositories/userRepository';
 import { authRoutes } from './routes/authRoutes';
+import { bookingRoutes } from './routes/bookingRoutes';
 import { eventRoutes } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { BookingService } from './services/bookingService';
 import { EventService } from './services/eventService';
 import { BcryptPasswordHasher } from './services/passwordHasher';
 import { TokenService } from './services/tokenService';
@@ -29,6 +33,7 @@ export function createApp(config: AppConfig = loadConfig()): Express {
     tokens,
   );
   const eventService = new EventService(new PrismaEventRepository(prisma));
+  const bookingService = new BookingService(new PrismaBookingRepository(prisma));
   const requireAuth = authenticate(tokens);
 
   const app = express();
@@ -39,6 +44,7 @@ export function createApp(config: AppConfig = loadConfig()): Express {
   });
   app.use('/api/auth', authRoutes(new AuthController(authService)));
   app.use('/api/events', eventRoutes(new EventController(eventService), requireAuth));
+  app.use('/api', bookingRoutes(new BookingController(bookingService), requireAuth));
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
