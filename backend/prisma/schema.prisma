@@ -26,3 +26,31 @@ model User {
 
   @@map("users")
 }
+
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+  OTHER
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  /// Human-friendly unique identifier (e.g. "ROCK-2026"), stored upper-case.
+  code           String        @unique
+  name           String
+  venue          String
+  category       EventCategory
+  startsAt       DateTime
+  /// Ticket price in the smallest currency unit, so money maths stays exact.
+  priceCents     Int
+  /// Never negative: also enforced by a CHECK constraint in the migration.
+  seatsAvailable Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([startsAt])
+  @@index([category])
+  @@map("events")
+}
