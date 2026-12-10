@@ -3,6 +3,7 @@ import { createApp } from '../../src/app';
 import { prisma } from '../../src/db/prisma';
 import { createAdmin, createUser, type TestUser } from '../helpers/auth';
 import { disconnectDatabase, resetDatabase } from '../helpers/database';
+import { insertBooking } from '../helpers/bookings';
 import { insertEvent } from '../helpers/events';
 
 const app = createApp();
@@ -62,5 +63,36 @@ describe('DELETE /api/events/:id', () => {
     const response = await request(app).delete(`/api/events/${event.id}`);
 
     expect(response.status).toBe(401);
+  });
+
+  describe('with bookings', () => {
+    it('refuses to delete an event that still has confirmed bookings', async () => {
+      const event = await insertEvent();
+      const user = await createUser();
+      await insertBooking({ userId: user.id, eventId: event.id, tickets: 2 });
+      await insertBooking({ userId: user.id, eventId: event.id, cancelled: true });
+
+      const response = await request(app).delete(`/api/events/${event.id}`).set(admin.auth);
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toEqual({
+        code: 'EVENT_HAS_BOOKINGS',
+        message: 'This event has 1 confirmed booking; cancel it before deleting the event',
+      });
+      expect(await prisma.event.count()).toBe(1);
+      expect(await prisma.booking.count()).toBe(2);
+    });
+
+    it('deletes an event whose bookings were all cancelled, along with those bookings', async () => {
+      const event = await insertEvent();
+      const user = await createUser();
+      await insertBooking({ userId: user.id, eventId: event.id, cancelled: true });
+
+      const response = await request(app).delete(`/api/events/${event.id}`).set(admin.auth);
+
+      expect(response.status).toBe(204);
+      expect(await prisma.event.count()).toBe(0);
+      expect(await prisma.booking.count()).toBe(0);
+    });
   });
 });
