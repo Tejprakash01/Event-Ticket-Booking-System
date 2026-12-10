@@ -1,6 +1,7 @@
 import { systemClock, type Clock } from '../domain/clock';
 import { toBookingResponse, type BookingResponse } from '../domain/booking';
-import { ConflictError, ForbiddenError, NotFoundError } from '../errors/AppError';
+import { ConflictError, ForbiddenError } from '../errors/AppError';
+import { bookingNotFound, eventNotFound } from '../errors/notFound';
 import type { BookingRepository } from '../repositories/bookingRepository';
 
 export class BookingService {
@@ -22,7 +23,7 @@ export class BookingService {
       case 'BOOKED':
         return toBookingResponse(outcome.booking);
       case 'EVENT_NOT_FOUND':
-        throw new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
+        throw eventNotFound();
       case 'EVENT_ALREADY_STARTED':
         throw new ConflictError(
           'EVENT_ALREADY_STARTED',
@@ -41,7 +42,7 @@ export class BookingService {
       case 'CANCELLED':
         return toBookingResponse(outcome.booking);
       case 'BOOKING_NOT_FOUND':
-        throw new NotFoundError('Booking not found', 'BOOKING_NOT_FOUND');
+        throw bookingNotFound();
       case 'NOT_OWNER':
         throw new ForbiddenError(
           'Only the person who made this booking can cancel it',

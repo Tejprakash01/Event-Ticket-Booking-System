@@ -1,7 +1,8 @@
 import { systemClock, type Clock } from '../domain/clock';
 import { MAX_SEATS, toEventResponse, type EventResponse } from '../domain/event';
 import { toCents } from '../domain/money';
-import { ConflictError, NotFoundError } from '../errors/AppError';
+import { ConflictError } from '../errors/AppError';
+import { eventNotFound } from '../errors/notFound';
 import { UniqueConstraintError } from '../repositories/errors';
 import type { EventChanges, EventRepository } from '../repositories/eventRepository';
 import type {
@@ -109,8 +110,4 @@ export class EventService {
       throw error;
     }
   }
-}
-
-function eventNotFound(): NotFoundError {
-  return new NotFoundError('Event not found', 'EVENT_NOT_FOUND');
 }
