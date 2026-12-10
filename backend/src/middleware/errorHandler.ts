@@ -6,13 +6,21 @@ export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`, 'ROUTE_NOT_FOUND'));
 };
 
-/** body-parser marks unparseable JSON bodies with this type. */
-function isMalformedJson(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    (error as { type?: unknown }).type === 'entity.parse.failed'
-  );
+/**
+ * body-parser (behind express.json) tags its errors with a `type`. Translate
+ * the ones a client can cause into AppErrors; anything else stays unknown.
+ */
+function fromBodyParser(error: unknown): AppError | undefined {
+  const type =
+    typeof error === 'object' && error !== null ? (error as { type?: unknown }).type : undefined;
+  switch (type) {
+    case 'entity.parse.failed':
+      return new BadRequestError('INVALID_JSON', 'Request body is not valid JSON');
+    case 'entity.too.large':
+      return new AppError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
+    default:
+      return undefined;
+  }
 }
 
 /**
@@ -21,9 +29,7 @@ function isMalformedJson(error: unknown): boolean {
  * stack traces and internal messages never reach the client.
  */
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  const appError = isMalformedJson(error)
-    ? new BadRequestError('INVALID_JSON', 'Request body is not valid JSON')
-    : error;
+  const appError = fromBodyParser(error) ?? error;
 
   if (appError instanceof AppError) {
     res.status(appError.status).json({

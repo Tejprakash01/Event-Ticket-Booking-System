@@ -40,7 +40,8 @@ export function createApp(config: AppConfig = loadConfig()): Express {
   const app = express();
   // helmet sets security headers (CSP, nosniff, frame options...) and removes X-Powered-By.
   app.use(helmet());
-  app.use(express.json());
+  // No legitimate request body comes close to 10 kB; refuse anything larger early.
+  app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
