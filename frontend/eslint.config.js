@@ -19,4 +19,9 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Node scripts (screenshots, responsive audit).
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

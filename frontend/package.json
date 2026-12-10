@@ -12,7 +12,9 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p .",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "screenshots": "node scripts/screenshots.mjs",
+    "audit:responsive": "node scripts/responsive-audit.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
