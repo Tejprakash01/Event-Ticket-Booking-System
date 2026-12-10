@@ -27,10 +27,15 @@ const category = z
   );
 
 // An explicit timezone is required: "19:00" alone is ambiguous for an event.
-const startsAt = z.iso
-  .datetime({ offset: true, error: 'Start time must be an ISO 8601 date-time with timezone' })
-  .transform((value) => new Date(value))
-  .refine((date) => date.getTime() > Date.now(), 'Start time must be in the future');
+const isoDateTime = (label: string) =>
+  z.iso
+    .datetime({ offset: true, error: `${label} must be an ISO 8601 date-time with timezone` })
+    .transform((value) => new Date(value));
+
+const startsAt = isoDateTime('Start time').refine(
+  (date) => date.getTime() > Date.now(),
+  'Start time must be in the future',
+);
 
 /** True when the amount has at most two decimal places (tolerating float noise). */
 const hasAtMostTwoDecimals = (amount: number) =>
@@ -59,3 +64,42 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+/** Query strings arrive as text; treat `?name=` the same as no filter. */
+const blankToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const optionalFilter = <Schema extends z.ZodType>(schema: Schema) =>
+  z.preprocess(blankToUndefined, schema.optional());
+
+const priceFilter = (label: string) =>
+  z.coerce.number({ error: `${label} must be a number` }).min(0, `${label} cannot be negative`);
+
+export const searchEventsSchema = z
+  .object({
+    name: optionalFilter(z.string().trim().max(120)),
+    venue: optionalFilter(z.string().trim().max(120)),
+    category: optionalFilter(category),
+    from: optionalFilter(isoDateTime('"from"')),
+    to: optionalFilter(isoDateTime('"to"')),
+    minPrice: optionalFilter(priceFilter('"minPrice"')),
+    maxPrice: optionalFilter(priceFilter('"maxPrice"')),
+  })
+  .superRefine((query, ctx) => {
+    if (query.from && query.to && query.to < query.from) {
+      ctx.addIssue({ code: 'custom', path: ['to'], message: '"to" must not be before "from"' });
+    }
+    if (
+      query.minPrice !== undefined &&
+      query.maxPrice !== undefined &&
+      query.maxPrice < query.minPrice
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['maxPrice'],
+        message: '"maxPrice" must not be less than "minPrice"',
+      });
+    }
+  });
+
+export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;

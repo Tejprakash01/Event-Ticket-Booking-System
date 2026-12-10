@@ -12,12 +12,25 @@ export interface NewEvent {
   seatsAvailable: number;
 }
 
+/** Filters for event searches; every field is optional except the start bound. */
+export interface EventSearchCriteria {
+  nameContains?: string;
+  venueContains?: string;
+  category?: EventCategory;
+  startsFrom: Date;
+  startsTo?: Date;
+  minPriceCents?: number;
+  maxPriceCents?: number;
+}
+
 /** Persistence boundary for events; services depend on this, not on Prisma. */
 export interface EventRepository {
   /** @throws UniqueConstraintError when the code is already in use. */
   create(event: NewEvent): Promise<EventRecord>;
   /** Events starting after `now`, soonest first. */
   listUpcoming(now: Date): Promise<EventRecord[]>;
+  /** Events matching all given criteria, soonest first. Text matches ignore case. */
+  search(criteria: EventSearchCriteria): Promise<EventRecord[]>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -30,6 +43,24 @@ export class PrismaEventRepository implements EventRepository {
   listUpcoming(now: Date): Promise<EventRecord[]> {
     return this.db.event.findMany({
       where: { startsAt: { gt: now } },
+      orderBy: [{ startsAt: 'asc' }, { name: 'asc' }],
+    });
+  }
+
+  search(criteria: EventSearchCriteria): Promise<EventRecord[]> {
+    // Prisma ignores filters whose value is undefined, so absent criteria simply drop out.
+    return this.db.event.findMany({
+      where: {
+        name: criteria.nameContains
+          ? { contains: criteria.nameContains, mode: 'insensitive' }
+          : undefined,
+        venue: criteria.venueContains
+          ? { contains: criteria.venueContains, mode: 'insensitive' }
+          : undefined,
+        category: criteria.category,
+        startsAt: { gte: criteria.startsFrom, lte: criteria.startsTo },
+        priceCents: { gte: criteria.minPriceCents, lte: criteria.maxPriceCents },
+      },
       orderBy: [{ startsAt: 'asc' }, { name: 'asc' }],
     });
   }

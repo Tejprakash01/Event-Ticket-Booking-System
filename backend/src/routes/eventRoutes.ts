@@ -8,6 +8,7 @@ export function eventRoutes(controller: EventController, authenticate: RequestHa
   router.use(authenticate);
 
   router.get('/', controller.list);
+  router.get('/search', controller.search);
   router.post('/', requireRole('ADMIN'), controller.create);
 
   return router;
