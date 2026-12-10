@@ -56,7 +56,9 @@ describe('api client', () => {
     );
     const { api } = client(fetch);
 
-    const error = await api.post('/api/events/e1/book', { tickets: 1.5 }).catch((e) => e);
+    const error = await api
+      .post<never>('/api/events/e1/book', { tickets: 1.5 })
+      .catch((e: ApiError) => e);
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
