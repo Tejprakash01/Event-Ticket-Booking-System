@@ -91,3 +91,8 @@ function toApiError(status: number, payload: unknown): ApiError {
   const details = Array.isArray(error.details) ? (error.details as FieldError[]) : [];
   return new ApiError(status, error.code, error.message, details);
 }
+
+/** A user-facing message for anything thrown by an API call. */
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+}
