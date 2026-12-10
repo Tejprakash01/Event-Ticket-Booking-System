@@ -1,4 +1,4 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, UnauthorizedError } from '../errors/AppError';
 import { toPublicUser, type PublicUser } from '../domain/user';
 import { UniqueConstraintError } from '../repositories/errors';
 import type { UserRepository } from '../repositories/userRepository';
@@ -7,6 +7,11 @@ import type { TokenService } from './tokenService';
 
 export interface RegisterInput {
   name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginInput {
   email: string;
   password: string;
 }
@@ -37,6 +42,21 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Verifies credentials. Unknown emails and wrong passwords fail with the
+   * same error so the endpoint cannot be used to discover registered emails.
+   */
+  async login({ email, password }: LoginInput): Promise<AuthResult> {
+    const user = await this.users.findByEmail(normaliseEmail(email));
+    const passwordMatches =
+      user !== null && (await this.passwords.matches(password, user.passwordHash));
+
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
+    }
+    return this.authenticated(toPublicUser(user));
   }
 
   private authenticated(user: PublicUser): AuthResult {

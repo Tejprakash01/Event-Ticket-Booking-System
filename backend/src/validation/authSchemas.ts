@@ -24,3 +24,8 @@ export const registerSchema = z.object({
       `Password must be at most ${BCRYPT_MAX_BYTES} characters`,
     ),
 });
+
+export const loginSchema = z.object({
+  email,
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+});

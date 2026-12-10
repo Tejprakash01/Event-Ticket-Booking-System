@@ -13,6 +13,8 @@ export interface NewUser {
 export interface UserRepository {
   /** @throws UniqueConstraintError when the email is already registered. */
   create(user: NewUser): Promise<UserRecord>;
+  /** Looks up a user by their (already normalised) email. */
+  findByEmail(email: string): Promise<UserRecord | null>;
 }
 
 export class PrismaUserRepository implements UserRepository {
@@ -25,5 +27,9 @@ export class PrismaUserRepository implements UserRepository {
       if (isPrismaUniqueViolation(error)) throw new UniqueConstraintError(['email']);
       throw error;
     }
+  }
+
+  findByEmail(email: string): Promise<UserRecord | null> {
+    return this.db.user.findUnique({ where: { email } });
   }
 }
