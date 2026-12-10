@@ -154,7 +154,10 @@ function BookingTicket({
               className="h-11 shrink-0"
               onClick={() => onCancel(booking)}
             >
-              Cancel <span className="max-sm:hidden">booking</span>
+              {/* One inline run so the flex gap doesn't widen the word space. */}
+              <span>
+                Cancel<span className="max-sm:hidden"> booking</span>
+              </span>
             </Button>
           ) : (
             <p className="text-sm text-muted">
