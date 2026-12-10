@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthContext';
 import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards';
 import { Layout } from './components/Layout';
+import { ToastProvider } from './components/Toast';
 import { AdminPage } from './pages/AdminPage';
 import { AuthLayout } from './pages/AuthLayout';
 import { EventsPage } from './pages/EventsPage';
@@ -40,12 +42,21 @@ export function AppRoutes() {
   );
 }
 
+/** App-wide state; shared by the real app and the tests so they cannot drift. */
+export function AppProviders({ children }: { children: ReactNode }) {
+  return (
+    <AuthProvider>
+      <ToastProvider>{children}</ToastProvider>
+    </AuthProvider>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
+      <AppProviders>
         <AppRoutes />
-      </AuthProvider>
+      </AppProviders>
     </BrowserRouter>
   );
 }

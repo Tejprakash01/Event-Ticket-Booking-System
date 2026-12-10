@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { errorResponse, fakeApi, jsonResponse } from '../test/fakeApi';
 import { aBooking, anEvent, signIn } from '../test/fixtures';
 import { renderApp } from '../test/renderApp';
+import { toasts } from '../test/toasts';
 
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
@@ -85,6 +86,7 @@ describe('my bookings', () => {
     expect(within(history).getByRole('article', { name: 'Neon Nights Live' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.callsTo('POST', '/api/bookings/b1/cancel')).toHaveLength(1);
+    expect(toasts().getByText(/booking for neon nights live cancelled/i)).toBeInTheDocument();
   });
 
   it('can back out of cancelling without calling the API', async () => {

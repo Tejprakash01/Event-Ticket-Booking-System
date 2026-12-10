@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { errorResponse, fakeApi, jsonResponse } from '../test/fakeApi';
 import { admin, anEvent, signIn } from '../test/fixtures';
 import { renderApp } from '../test/renderApp';
+import { toasts } from '../test/toasts';
 
 const rock = anEvent({
   id: 'e1',
@@ -79,6 +80,7 @@ describe('admin: creating an event', () => {
 
     expect(await screen.findByRole('row', { name: /late night jazz/i })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(toasts().getByText('Late Night Jazz created')).toBeInTheDocument();
     expect(api.callsTo('POST', '/api/events')[0].body).toEqual({
       code: 'JAZZ-27',
       name: 'Late Night Jazz',
@@ -164,6 +166,7 @@ describe('admin: editing an event', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /save changes/i }));
 
     expect(await screen.findByRole('row', { name: /neon nights: encore/i })).toBeInTheDocument();
+    expect(toasts().getByText('Neon Nights: Encore updated')).toBeInTheDocument();
     expect(api.callsTo('PUT', '/api/events/e1')[0].body).toEqual({
       name: 'Neon Nights: Encore',
       price: 60,
@@ -198,6 +201,7 @@ describe('admin: adding seats', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /^add seats$/i }));
 
     expect(await within(row('Neon Nights Live')).findByText('170')).toBeInTheDocument();
+    expect(toasts().getByText('50 seats added to Neon Nights Live')).toBeInTheDocument();
     expect(api.callsTo('POST', '/api/events/e1/add-seats')[0].body).toEqual({ seats: 50 });
   });
 
@@ -248,6 +252,7 @@ describe('admin: deleting an event', () => {
 
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
     expect(api.callsTo('DELETE', '/api/events/e1')).toHaveLength(1);
+    expect(toasts().getByText('Neon Nights Live deleted')).toBeInTheDocument();
   });
 
   it('explains when an event with bookings cannot be deleted', async () => {
