@@ -5,34 +5,36 @@ import type { EventItem } from '../lib/types';
 
 interface TicketCardProps {
   event: EventItem;
-  /** The stub's call to action; defaults to the Book button. */
-  action?: ReactNode;
-  onBook?: (event: EventItem) => void;
-  /** Extra line under the venue (e.g. booking details). */
+  /** Contents of the tear-off stub (price and action). */
+  stub: ReactNode;
+  /** Optional rubber-stamp label across the ticket, e.g. "Sold out". */
+  stamp?: string;
+  /** Extra details under the venue line. */
   children?: ReactNode;
+  muted?: boolean;
 }
 
 /**
- * An event drawn as a ticket: details on the left, a perforated tear-off
- * stub on the right (below on small screens) with price, seats and action.
+ * An event drawn as a ticket: details on the left and a perforated stub on
+ * the right (below on small screens). Named by the event for screen readers.
  */
-export function TicketCard({ event, action, onBook, children }: TicketCardProps) {
+export function TicketCard({ event, stub, stamp, children, muted = false }: TicketCardProps) {
   const titleId = useId();
-  const { bookable, reason } = availability(event);
   const when = dateParts(event.startsAt);
-  const lowStock = bookable && event.seatsAvailable <= 10;
 
   return (
     <article
       aria-labelledby={titleId}
-      className="relative flex flex-col rounded-3xl bg-surface shadow-ticket transition duration-300 hover:-translate-y-0.5 sm:flex-row"
+      className={`relative flex flex-col rounded-3xl bg-surface shadow-ticket transition duration-300 sm:flex-row ${
+        muted ? 'opacity-75' : 'hover:-translate-y-0.5'
+      }`}
     >
-      {reason === 'SOLD_OUT' && (
-        // Decorative: the disabled "Sold out" button already says this to assistive tech.
+      {stamp && (
+        // Decorative: the same fact is in the stub's text, so screen readers skip it.
         <span
           aria-hidden="true"
-          data-stamp="Sold out"
-          className="pointer-events-none absolute right-6 top-5 rotate-[-8deg] rounded-md border-2 border-danger px-2 py-0.5 font-mono text-sm font-bold uppercase tracking-widest text-danger opacity-80 before:content-[attr(data-stamp)] sm:right-64"
+          data-stamp={stamp}
+          className="pointer-events-none absolute right-6 top-5 rotate-[-8deg] rounded-md border-2 border-danger px-2 py-0.5 font-mono text-sm font-bold uppercase tracking-widest text-danger opacity-80 before:content-[attr(data-stamp)] sm:right-66"
         />
       )}
 
@@ -68,27 +70,8 @@ export function TicketCard({ event, action, onBook, children }: TicketCardProps)
 
       <Perforation />
 
-      <div className="flex flex-row items-center justify-between gap-4 p-6 sm:w-60 sm:flex-col sm:items-stretch sm:justify-center">
-        <div>
-          <p className="font-mono text-2xl font-bold">{formatPrice(event.price)}</p>
-          <p className={`text-sm ${lowStock ? 'font-semibold text-accent' : 'text-muted'}`}>
-            {seatsLeft(event.seatsAvailable)}
-          </p>
-        </div>
-        {action ?? (
-          <button
-            type="button"
-            disabled={!bookable}
-            onClick={() => onBook?.(event)}
-            className="rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-surface-2 disabled:text-muted"
-          >
-            {reason === 'SOLD_OUT'
-              ? 'Sold out'
-              : reason === 'STARTED'
-                ? 'Event started'
-                : 'Book tickets'}
-          </button>
-        )}
+      <div className="flex flex-row items-center justify-between gap-4 p-6 sm:w-64 sm:flex-col sm:items-stretch sm:justify-center">
+        {stub}
       </div>
     </article>
   );
@@ -107,5 +90,49 @@ function Perforation() {
         className={`${notch} -right-9 -top-3 sm:-bottom-9 sm:-left-3 sm:right-auto sm:top-auto`}
       />
     </div>
+  );
+}
+
+const bookButton =
+  'rounded-full bg-accent-gradient px-5 py-2.5 text-sm font-bold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-surface-2 disabled:text-muted';
+
+/** A bookable event on the dashboard: price, seats left and the Book button. */
+export function EventTicket({
+  event,
+  onBook,
+}: {
+  event: EventItem;
+  onBook: (event: EventItem) => void;
+}) {
+  const { bookable, reason } = availability(event);
+  const lowStock = bookable && event.seatsAvailable <= 10;
+
+  return (
+    <TicketCard
+      event={event}
+      stamp={reason === 'SOLD_OUT' ? 'Sold out' : undefined}
+      stub={
+        <>
+          <div>
+            <p className="font-mono text-2xl font-bold">{formatPrice(event.price)}</p>
+            <p className={`text-sm ${lowStock ? 'font-semibold text-accent' : 'text-muted'}`}>
+              {seatsLeft(event.seatsAvailable)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!bookable}
+            onClick={() => onBook(event)}
+            className={bookButton}
+          >
+            {reason === 'SOLD_OUT'
+              ? 'Sold out'
+              : reason === 'STARTED'
+                ? 'Event started'
+                : 'Book tickets'}
+          </button>
+        </>
+      }
+    />
   );
 }

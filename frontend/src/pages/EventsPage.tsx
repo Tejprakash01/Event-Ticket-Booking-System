@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { BookingDialog } from '../components/BookingDialog';
 import { SearchPanel } from '../components/SearchPanel';
-import { TicketCard } from '../components/TicketCard';
+import { EventTicket } from '../components/TicketCard';
 import { Alert, EmptyState, LoadError, Loading } from '../components/ui';
 import { buildSearchQuery, emptyFilters, type SearchFilters } from '../lib/events';
 import type { Booking, EventItem } from '../lib/types';
@@ -82,7 +82,7 @@ function EventList({ events, filtered, onBook }: EventListProps) {
       <ul className="grid gap-5">
         {events.map((event) => (
           <li key={event.id}>
-            <TicketCard event={event} onBook={onBook} />
+            <EventTicket event={event} onBook={onBook} />
           </li>
         ))}
       </ul>
