@@ -3,6 +3,7 @@ import { AddSeatsDialog } from '../components/admin/AddSeatsDialog';
 import { DeleteEventDialog } from '../components/admin/DeleteEventDialog';
 import { EventFormDialog } from '../components/admin/EventFormDialog';
 import { useAuth } from '../auth/AuthContext';
+import { useToast } from '../components/Toast';
 import { Button, EmptyState, LoadError, Loading } from '../components/ui';
 import { categoryLabel, formatDateTime, formatPrice } from '../lib/format';
 import type { EventItem } from '../lib/types';
@@ -19,15 +20,18 @@ export function AdminPage() {
     [],
   );
   const [action, setAction] = useState<Action>(null);
+  const { notify } = useToast();
   const close = () => setAction(null);
 
-  const upsert = (saved: EventItem) => {
+  const upsert = (saved: EventItem, message: string) => {
     events.setData((list) => [...list.filter((item) => item.id !== saved.id), saved].sort(byStart));
     close();
+    notify(message);
   };
   const remove = (deleted: EventItem) => {
     events.setData((list) => list.filter((item) => item.id !== deleted.id));
     close();
+    notify(`${deleted.name} deleted`);
   };
 
   return (
@@ -52,12 +56,30 @@ export function AdminPage() {
         <EventTable events={events.data} onAction={setAction} />
       )}
 
-      {action?.kind === 'create' && <EventFormDialog onClose={close} onSaved={upsert} />}
+      {action?.kind === 'create' && (
+        <EventFormDialog
+          onClose={close}
+          onSaved={(saved) => upsert(saved, `${saved.name} created`)}
+        />
+      )}
       {action?.kind === 'edit' && (
-        <EventFormDialog event={action.event} onClose={close} onSaved={upsert} />
+        <EventFormDialog
+          event={action.event}
+          onClose={close}
+          onSaved={(saved) => upsert(saved, `${saved.name} updated`)}
+        />
       )}
       {action?.kind === 'seats' && (
-        <AddSeatsDialog event={action.event} onClose={close} onSaved={upsert} />
+        <AddSeatsDialog
+          event={action.event}
+          onClose={close}
+          onSaved={(saved, added) =>
+            upsert(
+              saved,
+              `${added.toLocaleString()} ${added === 1 ? 'seat' : 'seats'} added to ${saved.name}`,
+            )
+          }
+        />
       )}
       {action?.kind === 'delete' && (
         <DeleteEventDialog event={action.event} onClose={close} onDeleted={remove} />

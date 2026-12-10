@@ -18,7 +18,8 @@ function seatsToAddError(raw: string): string | undefined {
 interface AddSeatsDialogProps {
   event: EventItem;
   onClose: () => void;
-  onSaved: (event: EventItem) => void;
+  /** Called with the updated event and how many seats were added. */
+  onSaved: (event: EventItem, added: number) => void;
 }
 
 export function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDialogProps) {
@@ -30,7 +31,7 @@ export function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDialogProps)
       const result = await api.post<{ event: EventItem }>(`/api/events/${event.id}/add-seats`, {
         seats: Number(seats),
       });
-      onSaved(result.event);
+      onSaved(result.event, Number(seats));
     },
   });
 

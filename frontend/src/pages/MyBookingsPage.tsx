@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Dialog } from '../components/Dialog';
 import { TicketCard } from '../components/TicketCard';
+import { useToast } from '../components/Toast';
 import { Alert, Button, EmptyState, LoadError, Loading } from '../components/ui';
 import { errorMessage } from '../lib/api';
 import { groupBookings, isCancellable } from '../lib/bookings';
@@ -19,10 +20,12 @@ export function MyBookingsPage() {
     [],
   );
   const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const { notify } = useToast();
 
   const onCancelled = (updated: Booking) => {
     bookings.setData((list) => list.map((item) => (item.id === updated.id ? updated : item)));
     setCancelling(null);
+    notify(`Booking for ${updated.event.name} cancelled. Your seats are released.`);
   };
 
   return (
