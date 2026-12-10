@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { BookingDialog } from '../components/BookingDialog';
 import { SearchPanel } from '../components/SearchPanel';
 import { TicketCard } from '../components/TicketCard';
 import { Alert, EmptyState, LoadError, Loading } from '../components/ui';
 import { buildSearchQuery, emptyFilters, type SearchFilters } from '../lib/events';
-import type { EventItem } from '../lib/types';
+import type { Booking, EventItem } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
 
 export function EventsPage() {
   const { api } = useAuth();
   const [filters, setFilters] = useState<SearchFilters>(emptyFilters);
+  const [booking, setBooking] = useState<EventItem | null>(null);
   const query = buildSearchQuery(filters);
   const events = useAsync(
     () =>
@@ -18,6 +20,10 @@ export function EventsPage() {
         .then((body) => body.events),
     [query],
   );
+
+  // The booking response carries the event's new seat count; show it at once.
+  const onBooked = ({ event }: Booking) =>
+    events.setData((list) => list.map((item) => (item.id === event.id ? event : item)));
 
   return (
     <>
@@ -38,15 +44,25 @@ export function EventsPage() {
         ) : (
           <>
             {events.error && <Alert>{events.error}</Alert>}
-            <EventList events={events.data} filtered={query !== ''} />
+            <EventList events={events.data} filtered={query !== ''} onBook={setBooking} />
           </>
         )}
       </section>
+
+      {booking && (
+        <BookingDialog event={booking} onClose={() => setBooking(null)} onBooked={onBooked} />
+      )}
     </>
   );
 }
 
-function EventList({ events, filtered }: { events: EventItem[]; filtered: boolean }) {
+interface EventListProps {
+  events: EventItem[];
+  filtered: boolean;
+  onBook: (event: EventItem) => void;
+}
+
+function EventList({ events, filtered, onBook }: EventListProps) {
   if (events.length === 0) {
     return filtered ? (
       <EmptyState title="No events match your filters">
@@ -66,7 +82,7 @@ function EventList({ events, filtered }: { events: EventItem[]; filtered: boolea
       <ul className="grid gap-5">
         {events.map((event) => (
           <li key={event.id}>
-            <TicketCard event={event} />
+            <TicketCard event={event} onBook={onBook} />
           </li>
         ))}
       </ul>
