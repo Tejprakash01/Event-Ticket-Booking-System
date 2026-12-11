@@ -9,8 +9,8 @@ delete events and add seats.
   light and dark themes.
 - **Tests:** 296 automated tests (208 API, 88 web). See the [test report](docs/test-report/README.md).
 
-> **Live demo:** _TODO: add the Vercel URL once deployed._ The API runs on Render's free tier and sleeps when
-> idle, so the first request can take up to a minute.
+> **Live demo:** [event-ticket-booking-ashen-mu.vercel.app](https://event-ticket-booking-ashen-mu.vercel.app/).
+> The API runs on Render's free tier and sleeps when idle, so the first request can take up to a minute.
 
 ## Contents
 
