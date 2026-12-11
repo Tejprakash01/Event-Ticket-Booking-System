@@ -323,11 +323,14 @@ The API only accepts browser requests from the origins listed in `CORS_ORIGINS`.
 
 ### 2. Deploy the web app on Vercel
 
-1. In Vercel choose **Add New → Project** and import the same repository.
+1. In Vercel choose **Add New → Project → Import Git Repository** and pick the same repository. Avoid the
+   "clone" flow, which copies the code into a new repo with a single commit.
 2. Set **Root Directory** to `frontend`. `vercel.json` supplies the install and build commands, the output folder,
    the fallback that sends every page URL to the app, and the security headers.
-3. Under **Environment Variables** add `VITE_API_URL` = your Render API URL, e.g. `https://encore-api.onrender.com`.
-   Use no trailing slash. It is read at build time, so redeploy after changing it.
+3. Point the build at your API. [`frontend/.env.production`](frontend/.env.production) sets `VITE_API_URL` to this
+   project's Render URL. For your own deployment, change it there, or set `VITE_API_URL` under **Environment
+   Variables**, which takes precedence. Use no trailing slash. It is read at build time, so redeploy after
+   changing it.
 4. Click **Deploy**.
 
 ### 3. Connect the two
